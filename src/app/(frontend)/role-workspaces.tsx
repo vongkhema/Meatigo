@@ -1,0 +1,943 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+
+import { createAccountAction, loginAction, logoutAction } from './auth-actions'
+import type { AppUserView } from '@/lib/auth-types'
+
+type Role = 'customer' | 'seller' | 'admin'
+type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info'
+
+const go = (path = '') => {
+  window.location.hash = path
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function Badge({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: Tone }) {
+  return <span className={`ws-badge ws-${tone}`}>{children}</span>
+}
+
+function EmptyState({
+  title,
+  text,
+  action,
+  onAction,
+}: {
+  title: string
+  text: string
+  action?: string
+  onAction?: () => void
+}) {
+  return (
+    <div className="ws-empty">
+      <span aria-hidden="true">＋</span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {action && (
+        <button className="primary" onClick={onAction}>
+          {action}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function Notice({
+  title,
+  children,
+  tone = 'info',
+}: {
+  title: string
+  children: React.ReactNode
+  tone?: Tone
+}) {
+  return (
+    <div className={`ws-notice ws-${tone}`}>
+      <strong>{title}</strong>
+      <p>{children}</p>
+    </div>
+  )
+}
+
+const sellerTabs = [
+  ['overview', 'Overview'],
+  ['products', 'Products'],
+  ['editor', 'Add product'],
+  ['orders', 'Orders'],
+  ['sales', 'Sales'],
+  ['profile', 'Farm profile'],
+]
+
+const adminTabs = [
+  ['overview', 'Overview'],
+  ['sellers', 'Sellers'],
+  ['products', 'Product review'],
+  ['orders', 'Orders'],
+  ['accounts', 'Accounts'],
+  ['support', 'Complaints'],
+  ['delivery', 'Delivery'],
+]
+
+const customerTabs = [
+  ['overview', 'Account'],
+  ['orders', 'My orders'],
+  ['tracking', 'Tracking'],
+  ['favorites', 'Favorites'],
+  ['addresses', 'Addresses'],
+]
+
+export function AuthExperience({
+  mode,
+  onAuthenticated,
+}: {
+  mode: 'Login' | 'Create Account'
+  onAuthenticated: (user: AppUserView) => void
+}) {
+  const [seller, setSeller] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+  const [isPending, startTransition] = useTransition()
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    setError('')
+    startTransition(async () => {
+      const result =
+        mode === 'Login' ? await loginAction(formData) : await createAccountAction(formData)
+      if (!result.ok) {
+        setError(result.message)
+        return
+      }
+      onAuthenticated(result.user)
+      go(result.user.accountType)
+    })
+  }
+  return (
+    <main className="ws-auth-page">
+      <section className="ws-auth-aside">
+        <button className="logo" onClick={() => go()}>
+          <img className="brand-logo-image" src="/brand/meatigo-logo.png" alt="Meatigo" />
+        </button>
+        <div>
+          <Badge tone="info">MEATIGO ACCOUNT</Badge>
+          <h1>{mode === 'Login' ? 'Welcome back.' : 'Start with a simple account.'}</h1>
+          <p>Shop, manage products, or review marketplace activity from one clear workspace.</p>
+        </div>
+        <ol>
+          <li>
+            <b>Customer</b>
+            <span>Shop and follow orders</span>
+          </li>
+          <li>
+            <b>Farm or supplier</b>
+            <span>Apply, list products, fulfil orders</span>
+          </li>
+          <li>
+            <b>Administrator</b>
+            <span>Review access and marketplace activity</span>
+          </li>
+        </ol>
+      </section>
+      <section className="ws-auth-card">
+        <button className="ws-back" onClick={() => go()}>
+          ← Back to shop
+        </button>
+        <small>{mode === 'Login' ? 'SIGN IN' : 'CREATE ACCOUNT'}</small>
+        <h2>{mode}</h2>
+        <p>
+          {mode === 'Login'
+            ? 'Enter your details to continue.'
+            : 'New accounts begin as customers unless you apply as a seller.'}
+        </p>
+        <form onSubmit={submit}>
+          {mode === 'Create Account' && (
+            <label>
+              Full name
+              <input
+                name="fullName"
+                required
+                minLength={2}
+                autoComplete="name"
+                placeholder="Your full name"
+              />
+            </label>
+          )}
+          <label>
+            Email address
+            <input
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="name@example.com"
+            />
+          </label>
+          <label>
+            Password
+            <div className="ws-password">
+              <input
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={8}
+                autoComplete={mode === 'Login' ? 'current-password' : 'new-password'}
+                placeholder="At least 8 characters"
+              />
+              <button type="button" onClick={() => setShowPassword(!showPassword)}>
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </label>
+          {mode === 'Create Account' && (
+            <label className="ws-check">
+              <input
+                name="seller"
+                type="checkbox"
+                checked={seller}
+                onChange={(event) => setSeller(event.target.checked)}
+              />
+              <span>
+                <b>Register as a farm or supplier</b>
+                <small>Your application will be pending until an administrator approves it.</small>
+              </span>
+            </label>
+          )}
+          {error && (
+            <p className="ws-auth-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="primary" type="submit" disabled={isPending}>
+            {isPending
+              ? mode === 'Login'
+                ? 'Signing in…'
+                : 'Creating account…'
+              : mode === 'Login'
+                ? 'Sign in'
+                : seller
+                  ? 'Create account and apply'
+                  : 'Create customer account'}
+          </button>
+        </form>
+        <button className="text-btn" onClick={() => go(mode === 'Login' ? 'register' : 'login')}>
+          {mode === 'Login'
+            ? 'New to Meatigo? Create an account'
+            : 'Already have an account? Sign in'}
+        </button>
+        <Notice title="Secure account">
+          Your password is handled by Meatigo’s secure account service and is never exposed in the
+          browser.
+        </Notice>
+      </section>
+    </main>
+  )
+}
+
+export function RoleWorkspace({
+  role,
+  currentUser = null,
+  onAuthChange,
+}: {
+  role: Role
+  currentUser?: AppUserView | null
+  onAuthChange?: (user: AppUserView | null) => void
+}) {
+  const tabs = role === 'seller' ? sellerTabs : role === 'admin' ? adminTabs : customerTabs
+  const [active, setActive] = useState('overview')
+  const [isPending, startTransition] = useTransition()
+  if (!currentUser)
+    return <AuthExperience mode="Login" onAuthenticated={(user) => onAuthChange?.(user)} />
+  if (currentUser.accountType !== role) {
+    return (
+      <main className="ws-access-denied">
+        <div>
+          <span>ACCESS RESTRICTED</span>
+          <h1>This workspace belongs to {role} accounts.</h1>
+          <p>
+            You are signed in as a {currentUser.accountType}. Meatigo keeps customer, seller, and
+            administrator permissions separate.
+          </p>
+          <button className="primary" onClick={() => go(currentUser.accountType)}>
+            Open my workspace
+          </button>
+        </div>
+      </main>
+    )
+  }
+  const signOut = () => {
+    startTransition(async () => {
+      await logoutAction()
+      onAuthChange?.(null)
+      go('login')
+    })
+  }
+  return (
+    <main className="ws-shell">
+      <aside className="ws-sidebar">
+        <div className="ws-role">
+          <span>
+            {currentUser
+              ? currentUser.fullName.slice(0, 1).toUpperCase()
+              : role === 'seller'
+                ? 'FS'
+                : role === 'admin'
+                  ? 'AD'
+                  : 'CU'}
+          </span>
+          <div>
+            <strong>
+              {currentUser?.fullName ||
+                (role === 'seller'
+                  ? 'Farm workspace'
+                  : role === 'admin'
+                    ? 'Admin workspace'
+                    : 'My Meatigo')}
+            </strong>
+            <small>{currentUser?.email || 'Interface preview'}</small>
+          </div>
+        </div>
+        <nav>
+          {tabs.map(([id, label]) => (
+            <button
+              key={id}
+              className={active === id ? 'active' : ''}
+              onClick={() =>
+                role === 'customer' && ['orders', 'tracking', 'favorites'].includes(id)
+                  ? go(id)
+                  : setActive(id)
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <button className="ws-signout" disabled={isPending} onClick={signOut}>
+          {isPending ? 'Signing out…' : 'Sign out'}
+        </button>
+      </aside>
+      <section className="ws-content">
+        <header className="ws-content-head">
+          <div>
+            <small>{role.toUpperCase()} PORTAL</small>
+            <h1>{tabs.find(([id]) => id === active)?.[1]}</h1>
+          </div>
+          <div>
+            <button className="ws-help">Help</button>
+            <span className="ws-avatar">
+              {currentUser
+                ? currentUser.fullName.slice(0, 1).toUpperCase()
+                : role.slice(0, 1).toUpperCase()}
+            </span>
+          </div>
+        </header>
+        {role === 'seller' && currentUser.sellerStatus !== 'approved' && (
+          <Notice title="Seller application pending" tone="warning">
+            Product publishing and order fulfilment unlock after a Meatigo administrator approves
+            your supplier account.
+          </Notice>
+        )}
+        {role === 'seller' ? (
+          <SellerPanel active={active} setActive={setActive} />
+        ) : role === 'admin' ? (
+          <AdminPanel active={active} />
+        ) : (
+          <CustomerPanel active={active} />
+        )}
+      </section>
+    </main>
+  )
+}
+
+function Stat({ label, value, help }: { label: string; value: string; help: string }) {
+  return (
+    <article className="ws-stat">
+      <small>{label}</small>
+      <strong>{value}</strong>
+      <span>{help}</span>
+    </article>
+  )
+}
+
+function SellerPanel({
+  active,
+  setActive,
+}: {
+  active: string
+  setActive: (value: string) => void
+}) {
+  if (active === 'overview')
+    return (
+      <>
+        <div className="ws-page-actions">
+          <div>
+            <h2>Good morning</h2>
+            <p>Here is what needs your attention.</p>
+          </div>
+          <button className="primary" onClick={() => setActive('editor')}>
+            Add product
+          </button>
+        </div>
+        <div className="ws-stats">
+          <Stat label="APPLICATION" value="Pending" help="Waiting for admin review" />
+          <Stat label="ACTIVE PRODUCTS" value="—" help="Available after approval" />
+          <Stat label="OPEN ORDERS" value="—" help="No connected order data" />
+        </div>
+        <section className="ws-panel">
+          <h2>Getting started</h2>
+          <div className="ws-steps">
+            <div className="done">
+              <b>1</b>
+              <span>
+                <strong>Create account</strong>
+                <small>Account details completed</small>
+              </span>
+            </div>
+            <div className="current">
+              <b>2</b>
+              <span>
+                <strong>Application review</strong>
+                <small>An administrator reviews your details</small>
+              </span>
+            </div>
+            <div>
+              <b>3</b>
+              <span>
+                <strong>Add products</strong>
+                <small>Enter price, stock, origin, and photos</small>
+              </span>
+            </div>
+            <div>
+              <b>4</b>
+              <span>
+                <strong>Receive orders</strong>
+                <small>Accept, prepare, and update status</small>
+              </span>
+            </div>
+          </div>
+        </section>
+      </>
+    )
+  if (active === 'products')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>My products</h2>
+            <p>Manage price, stock, availability, and approval status.</p>
+          </div>
+          <button className="primary" onClick={() => setActive('editor')}>
+            Add product
+          </button>
+        </div>
+        <div className="ws-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <b>Salmon Skin On</b>
+                  <small>Frozen · per kg</small>
+                </td>
+                <td>$20.50</td>
+                <td>
+                  <input className="ws-stock" type="number" min="0" step="1" defaultValue="0" />
+                </td>
+                <td>
+                  <Badge tone="warning">Draft</Badge>
+                </td>
+                <td>
+                  <button className="ws-link" onClick={() => setActive('editor')}>
+                    Edit
+                  </button>
+                  <button className="ws-link ws-danger-text">Deactivate</button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <b>Salmon Skinless</b>
+                  <small>Frozen · per kg</small>
+                </td>
+                <td>$22.00</td>
+                <td>
+                  <input className="ws-stock" type="number" min="0" step="1" defaultValue="0" />
+                </td>
+                <td>
+                  <Badge>Inactive</Badge>
+                </td>
+                <td>
+                  <button className="ws-link" onClick={() => setActive('editor')}>
+                    Edit
+                  </button>
+                  <button className="ws-link ws-danger-text">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )
+  if (active === 'editor') return <ProductEditor />
+  if (active === 'orders')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>Incoming orders</h2>
+            <p>Accept only orders you can fulfil.</p>
+          </div>
+          <select>
+            <option>All statuses</option>
+            <option>Needs response</option>
+            <option>Preparing</option>
+            <option>Completed</option>
+          </select>
+        </div>
+        <EmptyState
+          title="No incoming orders"
+          text="Orders containing your approved products will appear here."
+        />
+      </section>
+    )
+  if (active === 'sales')
+    return (
+      <>
+        <div className="ws-stats">
+          <Stat label="COMPLETED ORDERS" value="—" help="No order data connected" />
+          <Stat label="PRODUCT SALES" value="—" help="Shown after fulfilment" />
+          <Stat label="PERIOD" value="This month" help="Filter when data is available" />
+        </div>
+        <section className="ws-panel">
+          <EmptyState
+            title="No sales history"
+            text="Completed orders and product totals will appear here."
+          />
+        </section>
+      </>
+    )
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Farm or supplier profile</h2>
+          <p>Keep contact and business details accurate.</p>
+        </div>
+        <Badge tone="warning">Pending review</Badge>
+      </div>
+      <form className="ws-form" onSubmit={(event) => event.preventDefault()}>
+        <div>
+          <label>
+            Business name
+            <input placeholder="Business or farm name" />
+          </label>
+          <label>
+            Contact person
+            <input placeholder="Full name" />
+          </label>
+        </div>
+        <div>
+          <label>
+            Phone number
+            <input placeholder="+855 ..." />
+          </label>
+          <label>
+            Province
+            <select>
+              <option>Phnom Penh</option>
+              <option>Kandal</option>
+              <option>Other</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Business description
+          <textarea rows={4} placeholder="What do you supply?" />
+        </label>
+        <button className="primary">Save changes</button>
+      </form>
+    </section>
+  )
+}
+
+function ProductEditor() {
+  const [available, setAvailable] = useState(true)
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Add product</h2>
+          <p>Use verified information customers can understand.</p>
+        </div>
+        <Badge>Draft</Badge>
+      </div>
+      <form className="ws-form" onSubmit={(event) => event.preventDefault()}>
+        <div>
+          <label>
+            Product name
+            <input required placeholder="Example: Salmon Skin On" />
+          </label>
+          <label>
+            Category
+            <select>
+              <option>Salmon</option>
+              <option>Seafood</option>
+              <option>Poultry</option>
+              <option>Red meat</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Description
+          <textarea
+            required
+            rows={4}
+            placeholder="Describe the cut, condition, size, and suitable uses."
+          />
+        </label>
+        <div>
+          <label>
+            Price
+            <input required type="number" min="0" step="0.01" placeholder="0.00" />
+          </label>
+          <label>
+            Unit
+            <select>
+              <option>Per kg</option>
+              <option>Per pack</option>
+              <option>Per item</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <label>
+            Stock quantity
+            <input required type="number" min="0" step="1" placeholder="0" />
+          </label>
+          <label>
+            Country of origin
+            <input required placeholder="Country" />
+          </label>
+        </div>
+        <div>
+          <label>
+            Batch number
+            <input placeholder="Enter verified batch" />
+          </label>
+          <label>
+            Product photos
+            <input type="file" accept="image/*" multiple />
+          </label>
+        </div>
+        <label className="ws-check">
+          <input
+            type="checkbox"
+            checked={available}
+            onChange={(event) => setAvailable(event.target.checked)}
+          />
+          <span>
+            <b>Available for customers</b>
+            <small>Turn this off when the product cannot be ordered.</small>
+          </span>
+        </label>
+        <Notice title="Before submitting">
+          Confirm the price, stock, origin, and batch information. An administrator must approve a
+          new product.
+        </Notice>
+        <div className="ws-form-actions">
+          <button className="secondary">Save draft</button>
+          <button className="primary">Submit for approval</button>
+        </div>
+      </form>
+    </section>
+  )
+}
+
+function AdminPanel({ active }: { active: string }) {
+  if (active === 'overview')
+    return (
+      <>
+        <div className="ws-stats">
+          <Stat label="CUSTOMERS" value="—" help="Connect accounts to view" />
+          <Stat label="SELLERS" value="—" help="Connect applications to view" />
+          <Stat label="ORDERS" value="—" help="Connect orders to view" />
+          <Stat label="PRODUCTS" value="—" help="Connect catalog to view" />
+        </div>
+        <div className="ws-grid">
+          <section className="ws-panel">
+            <h2>Review queues</h2>
+            <ul className="ws-queue">
+              <li>
+                <span>Seller applications</span>
+                <Badge>Empty</Badge>
+              </li>
+              <li>
+                <span>Product submissions</span>
+                <Badge>Empty</Badge>
+              </li>
+              <li>
+                <span>Complaints and refunds</span>
+                <Badge>Empty</Badge>
+              </li>
+            </ul>
+          </section>
+          <section className="ws-panel">
+            <h2>System readiness</h2>
+            <Notice title="Authentication required" tone="warning">
+              Connect protected admin access before launch.
+            </Notice>
+            <Notice title="Database required" tone="warning">
+              Counts and review queues need persistent records.
+            </Notice>
+          </section>
+        </div>
+      </>
+    )
+  if (active === 'sellers')
+    return (
+      <ReviewQueue
+        title="Seller applications"
+        text="Review pending applications, then approve or reject with a reason."
+        empty="No seller applications"
+        actions={['Approve', 'Reject', 'Suspend', 'Reinstate']}
+      />
+    )
+  if (active === 'products')
+    return (
+      <ReviewQueue
+        title="Product submissions"
+        text="Check photos, origin, price, stock, and batch details."
+        empty="No products awaiting review"
+        actions={['Approve', 'Request changes', 'Reject']}
+      />
+    )
+  if (active === 'orders')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>All orders</h2>
+            <p>Monitor responsibility and progress through every stage.</p>
+          </div>
+          <select>
+            <option>All statuses</option>
+            <option>Pending</option>
+            <option>Paid</option>
+            <option>Shipped</option>
+            <option>Delivered</option>
+            <option>Cancelled</option>
+          </select>
+        </div>
+        <OrderFlow />
+        <EmptyState
+          title="No orders recorded"
+          text="Orders will appear here when persistent checkout is connected."
+        />
+      </section>
+    )
+  if (active === 'accounts')
+    return (
+      <ReviewQueue
+        title="Accounts and permissions"
+        text="Manage customer and seller access. Important changes require confirmation."
+        empty="No connected accounts"
+        actions={['View', 'Suspend', 'Reinstate']}
+      />
+    )
+  if (active === 'support')
+    return (
+      <ReviewQueue
+        title="Complaints and refunds"
+        text="Review evidence, contact the customer, and record a resolution."
+        empty="No open support requests"
+        actions={['Review', 'Resolve', 'Reject refund']}
+      />
+    )
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Delivery areas and fees</h2>
+          <p>Publish only confirmed service areas and fees.</p>
+        </div>
+        <button className="primary">Add area</button>
+      </div>
+      <form className="ws-form ws-delivery" onSubmit={(event) => event.preventDefault()}>
+        <label>
+          Area name
+          <input placeholder="Example: Central Phnom Penh" />
+        </label>
+        <label>
+          Covered districts
+          <input placeholder="Enter districts" />
+        </label>
+        <label>
+          Delivery fee
+          <input type="number" min="0" step="0.01" placeholder="0.00" />
+        </label>
+        <button className="primary">Save area</button>
+      </form>
+      <EmptyState
+        title="No delivery areas configured"
+        text="Add a service area before making delivery promises."
+      />
+    </section>
+  )
+}
+
+function ReviewQueue({
+  title,
+  text,
+  empty,
+  actions,
+}: {
+  title: string
+  text: string
+  empty: string
+  actions: string[]
+}) {
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+        <select>
+          <option>All statuses</option>
+          <option>Pending</option>
+          <option>Approved</option>
+          <option>Rejected</option>
+        </select>
+      </div>
+      <div className="ws-action-key">
+        <span>Available review actions:</span>
+        {actions.map((action) => (
+          <Badge key={action}>{action}</Badge>
+        ))}
+      </div>
+      <EmptyState
+        title={empty}
+        text="New records will appear here with timestamps and decision history."
+      />
+    </section>
+  )
+}
+
+function CustomerPanel({ active }: { active: string }) {
+  if (active === 'orders')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>My orders</h2>
+            <p>Review active and completed orders.</p>
+          </div>
+          <button className="primary" onClick={() => go('orders')}>
+            Open order history
+          </button>
+        </div>
+      </section>
+    )
+  if (active === 'tracking')
+    return (
+      <section className="ws-panel">
+        <h2>Track an order</h2>
+        <p>See the latest status recorded for every Meatigo order.</p>
+        <button className="primary" onClick={() => go('tracking')}>
+          Open tracking
+        </button>
+      </section>
+    )
+  if (active === 'favorites')
+    return (
+      <section className="ws-panel">
+        <h2>Saved favorites</h2>
+        <p>Return to your favorite cuts, catches, and farm products.</p>
+        <button className="primary" onClick={() => go('favorites')}>
+          View favorites
+        </button>
+      </section>
+    )
+  if (active === 'addresses')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>Saved addresses</h2>
+            <p>Save Phnom Penh delivery details for faster checkout.</p>
+          </div>
+          <button className="primary">Add address</button>
+        </div>
+        <EmptyState title="No saved addresses" text="Your delivery addresses will appear here." />
+      </section>
+    )
+  return (
+    <div className="ws-grid">
+      <section className="ws-panel">
+        <h2>Account details</h2>
+        <form className="ws-form" onSubmit={(event) => event.preventDefault()}>
+          <label>
+            Full name
+            <input placeholder="Your full name" />
+          </label>
+          <label>
+            Email address
+            <input type="email" placeholder="name@example.com" />
+          </label>
+          <label>
+            Phone number
+            <input placeholder="+855 ..." />
+          </label>
+          <button className="primary">Save profile</button>
+        </form>
+      </section>
+      <section className="ws-panel">
+        <h2>Quick actions</h2>
+        <div className="ws-quick">
+          <button onClick={() => go('category/Salmon')}>
+            Shop products <span>→</span>
+          </button>
+          <button onClick={() => go('orders')}>
+            View orders <span>→</span>
+          </button>
+          <button onClick={() => go('favorites')}>
+            Favorites <span>→</span>
+          </button>
+          <button onClick={() => go('tracking')}>
+            Track an order <span>→</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function OrderFlow() {
+  const stages = [
+    'Placed',
+    'Supplier confirms',
+    'Preparing',
+    'Delivery arranged',
+    'Delivered',
+    'Completed',
+  ]
+  return (
+    <div className="ws-order-flow">
+      {stages.map((stage, index) => (
+        <div key={stage} className={index === 0 ? 'active' : ''}>
+          <span>{index + 1}</span>
+          <b>{stage}</b>
+          {index === 1 && <small>Supplier accepts or reports out of stock</small>}
+          {index === 0 && <small>Customer may request cancellation</small>}
+        </div>
+      ))}
+    </div>
+  )
+}

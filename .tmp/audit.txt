@@ -1,0 +1,1511 @@
+status: exited
+stdout file: /tmp/figaro-beb1193abe651315/runtime/tool-output/4019/bash/2/stdout (64680 bytes)
+stderr file: /tmp/figaro-beb1193abe651315/runtime/tool-output/4019/bash/2/stderr (0 bytes)
+exit code: 0
+
+OUTPUT TRUNCATED: the head-and-tail previews below are INCOMPLETE; the middle is omitted. Complete output is saved at the stdout/stderr paths above. If your task depends on omitted content, you MUST use `read` on the relevant file and follow its continuation offsets through the required content before generating or changing code. Do not guess or infer omitted content from the preview. Reading with bash again can truncate again.
+
+--- stdout (head + tail; full output in file above) ---
+--- Meatigo symbols ---
+6:import { currentUserAction } from './auth-actions'
+7:import { AuthExperience, RoleWorkspace } from './role-workspaces'
+20:const meatsByLinzHeaderMeat = '/imports/meats-by-linz-header-meat.jpg'
+21:const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
+22:const tigerPrawns = '/imports/images-1.jpg'
+23:const liveBlueCrabsThumb = '/imports/1-dozen-live-blue-crabs-1-1.jpg'
+24:const liveBlueCrabsMain = '/imports/1-dozen-live-blue-crabs-1-2.jpg'
+25:const tigerPrawnsThumb = '/imports/images-2.jpg'
+26:const tigerPrawnsMain = '/imports/images-3.jpg'
+27:const shrimpCategoryImage = '/imports/shrimp.jpg'
+28:const crabCategoryImage = '/imports/DSC_8622_Catch-of-the-day-scaled-1200x0-c-default.jpg'
+29:const cleanedSquidCard = '/imports/cleaned-squid.png'
+30:const beefCategoryImage = '/imports/l-intro-1686588353.jpg'
+31:const porkCategoryImage = '/imports/shutterstock_1065173729-scaled.jpg'
+32:const bloodCocklesCard = '/imports/images__1_.jpg'
+33:const greenMusselsCard = '/imports/images__2_.jpg'
+34:const freshClamsCard = '/imports/images__3_.jpg'
+35:const seaMackerelCard = '/imports/images__4_.jpg'
+36:const bloodCocklesThumb = '/imports/images__1_-1.jpg'
+37:const bloodCocklesMain = '/imports/images__1_-2.jpg'
+54:  sellerType: string
+96:const products = productsData as Product[]
+98:const productImageConfig: Record<number, Partial<Record<ProductImageSlot, string>>> = {
+107:const productImage = (product: Product, slot: ProductImageSlot) =>
+113:  sellerType: string
+130:const farms = farmsData as Farm[]
+131:const navGroups = {
+137:const extraCategories: string[] = []
+139:const Icon = ({ name, size = 20 }: { name: string; size?: number }) => {
+140:  const paths: Record<string, React.ReactNode> = {
+237:function readRoute(): Route {
+239:  const hash = window.location.hash.slice(1)
+240:  if (hash.startsWith('product/')) return { page: 'product', id: Number(hash.split('/')[1]) }
+241:  if (hash.startsWith('category/'))
+242:    return { page: 'category', category: decodeURIComponent(hash.split('/').slice(1).join('/')) }
+243:  if (hash === 'login') return { page: 'auth', mode: 'Login' }
+244:  if (hash === 'register') return { page: 'auth', mode: 'Create Account' }
+249:      'seller',
+257:    ].includes(hash) ||
+258:    hash.startsWith('farm/')
+260:    return { page: 'marketplace', slug: hash }
+261:  if (['contact', 'delivery', 'refund'].includes(hash)) {
+265:        hash === 'contact'
+267:          : hash === 'delivery'
+275:const go = (hash = '') => {
+276:  window.location.hash = hash
+279:const money = (n: number) => `$${n.toFixed(2)}`
+281:function App() {
+282:  const [route, setRoute] = useState<Route>({ page: 'home' })
+283:  const [cart, setCart] = useState<CartItem[]>([])
+284:  const [drawer, setDrawer] = useState(false)
+285:  const [mobile, setMobile] = useState(false)
+286:  const [search, setSearch] = useState('')
+287:  const [lang, setLang] = useState<'EN' | 'ខ្មែរ'>('EN')
+288:  const [tier, setTier] = useState('')
+289:  const [orders, setOrders] = useState<SimulatedOrder[]>([])
+290:  const [storageReady, setStorageReady] = useState(false)
+291:  const [currentUser, setCurrentUser] = useState<AppUserView | null>(null)
+292:  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
+293:  const [persistedOrders, setPersistedOrders] = useState<OrderView[]>([])
+296:    const onHash = () => setRoute(readRoute())
+298:    window.addEventListener('hashchange', onHash)
+299:    return () => window.removeEventListener('hashchange', onHash)
+303:      const storedCart: unknown = JSON.parse(localStorage.getItem('meatigo-cart') || '[]')
+316:      const storedOrders: unknown = JSON.parse(localStorage.getItem('meatigo-orders') || '[]')
+329:    currentUserAction()
+334:    if (!currentUser) {
+345:  }, [currentUser])
+353:  const count = cart.reduce((n, x) => n + x.qty, 0)
+354:  const subtotal = cart.reduce(
+358:  const discountRate =
+360:  const discount = subtotal * discountRate
+361:  const add = (id: number, qty = 1) => {
+369:  const updateQty = (id: number, qty: number) =>
+373:  const completeOrder = (order: SimulatedOrder) => {
+379:  const toggleFavorite = async (productId: number) => {
+380:    if (!currentUser) {
+381:      go('login')
+384:    const result = await toggleFavoriteAction(productId)
+387:        const next = new Set(current)
+394:  const suggestions =
+398:  const activeNav = (
+414:      <header className="site-header">
+459:            <div className="header-actions">
+470:                onClick={() => go(currentUser ? currentUser.accountType : 'login')}
+472:                  currentUser ? `Open account for ${currentUser.fullName}` : 'Open My Account'
+475:                <span className="header-action-icon">
+479:                  <small>{currentUser ? 'Welcome back' : 'Account'}</small>
+480:                  {currentUser?.fullName || 'My Account'}
+484:                className="favorite-header"
+485:                onClick={() => go(currentUser ? 'favorites' : 'login')}
+496:                <span className="header-action-icon">
+563:      </header>
+575:              currentUser={currentUser}
+587:              currentUser={currentUser}
+646:                    const p = products.find((x) => x.id === item.id)!
+794:                go(currentUser ? currentUser.accountType : 'login')
+798:              {currentUser ? currentUser.fullName : 'My Account'}
+802:                go(currentUser ? 'favorites' : 'login')
+815:function SectionTitle({
+840:function ProductCard({ product, add }: { product: Product; add: (id: number) => void }) {
+841:  const openProduct = () => go(`product/${product.id}`)
+875:        <span className="seller-type-badge">{product.sellerType}</span>
+908:function SearchResults({
+917:  const normalized = query.trim().toLowerCase()
+918:  const matches = products.filter((p) =>
+919:    [p.name, p.category, p.group, p.farm, p.province, p.sellerType].some((value) =>
+962:function ProductRow({
+986:const categoryImages: Record<string, string> = {
+993:function CategoryTiles({ title, items }: { title: string; items: string[] }) {
+1016:function CategoryProductBlock({
+1027:  const featured = products.filter((p) => p.group === title).slice(0, 5)
+1076:function Banner({
+1096:function Home({ add }: { add: (id: number) => void }) {
+1114:              <button className="secondary" onClick={() => go('seller')}>
+1157:function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: string) => void }) {
+1158:  const plans = [
+1189:  const emptyForm = { fullName: '', email: '', phone: '', address: '' }
+1190:  const [annual, setAnnual] = useState(false)
+1191:  const [currentTier, setCurrentTier] = useState(tier)
+1192:  const [selectedPlan, setSelectedPlan] = useState<SelectedPlan | null>(null)
+1193:  const [form, setForm] = useState(emptyForm)
+1194:  const [formError, setFormError] = useState('')
+1195:  const [success, setSuccess] = useState(false)
+1196:  const closeModal = () => {
+1202:  const openModal = (name: string, monthlyPrice: number, annualPrice: number) => {
+1212:  const confirmMembership = (event: React.FormEvent<HTMLFormElement>) => {
+1356:function TrustStrip() {
+1357:  const items = [
+1382:function CategoryPage({ category, add }: { category: string; add: (id: number) => void }) {
+1383:  const [sort, setSort] = useState('featured')
+1384:  const [inStock, setInStock] = useState(false)
+1385:  const [organic, setOrganic] = useState(false)
+1386:  const [farm, setFarm] = useState('all')
+1387:  const [maxPrice, setMaxPrice] = useState(50)
+1388:  const matches = useMemo(() => {
+1488:function ProductTraceability({ product }: { product: Product }) {
+1539:function ProductPage({
+1542:  currentUser,
+1548:  currentUser: AppUserView | null
+1552:  const [qty, setQty] = useState(1)
+1564:  const isSalmon = product.category === 'Salmon'
+1677:      <ReviewsPanel productId={product.id} currentUser={currentUser} />
+1687:function Stars({ rating }: { rating: number }) {
+1699:function ReviewsPanel({
+1701:  currentUser,
+1704:  currentUser: AppUserView | null
+1706:  const [reviews, setReviews] = useState<ReviewView[]>([])
+1707:  const [rating, setRating] = useState(5)
+1708:  const [title, setTitle] = useState('')
+1709:  const [comment, setComment] = useState('')
+1710:  const [message, setMessage] = useState('')
+1711:  const [isPending, startTransition] = useTransition()
+1719:  const average = reviews.length
+1723:  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+1727:      const result = await createReviewAction({ productId, rating, title, comment })
+1770:                <footer>
+1773:                </footer>
+1785:          {currentUser ? (
+1836:              <button className="primary" onClick={() => go('login')}>
+1847:function InfoPage({ title }: { title: string }) {
+1848:  const content: Record<string, React.ReactNode> = {
+1949:function AuthPage({
+1956:  return <AuthExperience mode={mode} onAuthenticated={onAuthenticated} />
+1959:function ImporterProfileDetails({ farm }: { farm: Farm }) {
+1960:  if (farm.sellerType !== 'Importer / Wholesaler') return null
+1991:const paymentLabels: Record<SimulatedOrder['paymentMethod'], string> = {
+1997:function CheckoutPage({
+2001:  currentUser,
+2006:  currentUser: AppUserView | null
+2008:  const [deliveryArea, setDeliveryArea] = useState('')
+2009:  const [address, setAddress] = useState('')
+2010:  const [deliverySlot, setDeliverySlot] = useState('')
+2011:  const [paymentMethod, setPaymentMethod] = useState<SimulatedOrder['paymentMethod'] | ''>('')
+2012:  const [errors, setErrors] = useState<Record<string, string>>({})
+2013:  const [processing, setProcessing] = useState(false)
+2014:  const choosePayment = (method: SimulatedOrder['paymentMethod']) => {
+2018:  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+2020:    const nextErrors: Record<string, string> = {}
+2042:        const order = result.data
+2068:  if (!currentUser)
+2075:          <button className="primary" onClick={() => go('login')}>
+2199:function OrderConfirmationPage({ order }: { order?: SimulatedOrder }) {
+2286:const orderStages = [
+2296:function StatusTimeline({ status }: { status: string }) {
+2297:  const currentIndex = Math.max(
+2325:function OrdersPage({
+2332:  const hasOrders = persistedOrders.length > 0 || orders.length > 0
+2388:function TrackingPage({
+2395:  const [query, setQuery] = useState('')
+2396:  const normalized = query.trim().toLowerCase()
+2397:  const persisted = persistedOrders.find((order) => order.orderNumber.toLowerCase() === normalized)
+2398:  const legacy = orders.find((order) => order.id.toLowerCase() === normalized)
+2399:  const searched = normalized.length > 0
+2400:  const status = persisted?.status ?? legacy?.status ?? 'placed'
+2464:function FavoritesPage({
+2473:  const favorites = products.filter((product) => favoriteIds.has(product.id))
+2509:function MarketplacePage({
+2513:  currentUser,
+2527:  currentUser: AppUserView | null
+2538:  if (slug === 'seller')
+2539:    return <RoleWorkspace role="seller" currentUser={currentUser} onAuthChange={onAuthChange} />
+2541:    return <RoleWorkspace role="admin" currentUser={currentUser} onAuthChange={onAuthChange} />
+2543:    return currentUser ? (
+2546:      <AuthExperience mode="Login" onAuthenticated={onAuthChange} />
+2549:    return currentUser ? (
+2552:      <AuthExperience mode="Login" onAuthenticated={onAuthChange} />
+2555:    return currentUser ? (
+2558:      <AuthExperience mode="Login" onAuthenticated={onAuthChange} />
+2561:    return <RoleWorkspace role="customer" currentUser={currentUser} onAuthChange={onAuthChange} />
+2602:    const f = farms.find((x) => x.id === Number(slug.split('/')[1])) || farms[0]
+2611:              {f.sellerType === 'Importer / Wholesaler'
+2636:        currentUser={currentUser}
+2640:  const isAdmin = slug === 'admin'
+2641:  const isSeller = slug === 'seller'
+2726:function Footer() {
+2728:    <footer>
+2729:      <div className="shell footer-grid">
+2730:        <div className="footer-brand">
+2750:          <button onClick={() => go('seller')}>Become a Seller</button>
+2789:    </footer>
+--- Meatigo top ---
+'use client'
+
+import { useEffect, useMemo, useState, useTransition } from 'react'
+import productsData from './products.json'
+import farmsData from './farms.json'
+import { currentUserAction } from './auth-actions'
+import { AuthExperience, RoleWorkspace } from './role-workspaces'
+import type { AppUserView } from '@/lib/auth-types'
+import {
+  createReviewAction,
+  listFavoriteProductIdsAction,
+  listOrdersAction,
+  listReviewsAction,
+  placeOrderAction,
+  toggleFavoriteAction,
+  type OrderView,
+  type ReviewView,
+} from './marketplace-actions'
+
+const meatsByLinzHeaderMeat = '/imports/meats-by-linz-header-meat.jpg'
+const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
+const tigerPrawns = '/imports/images-1.jpg'
+const liveBlueCrabsThumb = '/imports/1-dozen-live-blue-crabs-1-1.jpg'
+const liveBlueCrabsMain = '/imports/1-dozen-live-blue-crabs-1-2.jpg'
+const tigerPrawnsThumb = '/imports/images-2.jpg'
+const tigerPrawnsMain = '/imports/images-3.jpg'
+const shrimpCategoryImage = '/imports/shrimp.jpg'
+const crabCategoryImage = '/imports/DSC_8622_Catch-of-the-day-scaled-1200x0-c-default.jpg'
+const cleanedSquidCard = '/imports/cleaned-squid.png'
+const beefCategoryImage = '/imports/l-intro-1686588353.jpg'
+const porkCategoryImage = '/imports/shutterstock_1065173729-scaled.jpg'
+const bloodCocklesCard = '/imports/images__1_.jpg'
+const greenMusselsCard = '/imports/images__2_.jpg'
+const freshClamsCard = '/imports/images__3_.jpg'
+const seaMackerelCard = '/imports/images__4_.jpg'
+const bloodCocklesThumb = '/imports/images__1_-1.jpg'
+const bloodCocklesMain = '/imports/images__1_-2.jpg'
+
+type Product = {
+  id: number
+  name: string
+  category: string
+  group: string
+  price: number
+  oldPrice?: number
+  size: string
+  stock: boolean
+  image: string
+  description: string
+  tags: string[]
+  farm: string
+  location: string
+  province: string
+  sellerType: string
+  organic: boolean
+  harvestDate: string
+  batch: string
+  imported?: boolean
+  countryOfOrigin?: string
+  condition?: string
+  packingDate?: string
+  bestBeforeDate?: string
+  storageTemperature?: string
+  supplierName?: string
+  priceUnit?: string
+}
+type CartItem = { id: number; qty: number }
+type SimulatedOrderItem = {
+  id: number
+  name: string
+  qty: number
+  unitPrice: number
+  lineTotal: number
+}
+type SimulatedOrder = {
+  id: string
+  items: SimulatedOrderItem[]
+  estimatedTotal: number
+  deliveryMethod: string
+  address: string
+  deliverySlot: string
+  paymentMethod: 'ABA' | 'WING' | 'COD'
+  timestamp: string
+  status?: string
+  statusHistory?: Array<{ status: string; occurredAt: string; note?: string }>
+  deliveryFee?: number
+}
+type Route =
+  | { page: 'home' }
+  | { page: 'category'; category: string }
+  | { page: 'product'; id: number }
+  | { page: 'info'; title: string }
+  | { page: 'auth'; mode: 'Login' | 'Create Account' }
+  | { page: 'marketplace'; slug: string }
+
+const products = productsData as Product[]
+type ProductImageSlot = 'card' | 'thumbnail' | 'main'
+const productImageConfig: Record<number, Partial<Record<ProductImageSlot, string>>> = {
+  37: { card: liveBlueCrabs, thumbnail: liveBlueCrabsThumb, main: liveBlueCrabsMain },
+  39: { card: tigerPrawns, thumbnail: tigerPrawnsThumb, main: tigerPrawnsMain },
+  42: { card: cleanedSquidCard },
+  44: { card: bloodCocklesCard, thumbnail: bloodCocklesThumb, main: bloodCocklesMain },
+  45: { card: greenMusselsCard },
+  46: { card: freshClamsCard },
+  47: { card: seaMackerelCard },
+}
+const productImage = (product: Product, slot: ProductImageSlot) =>
+  productImageConfig[product.id]?.[slot] ?? product.image
+type Farm = {
+  id: number
+  name: string
+  nameKm: string
+  sellerType: string
+  location: string
+  district: string
+  province: string
+  products: string
+  image: string
+  story: string
+  yearsExperience: string
+  licenseNumber: string
+  verified: boolean
+  deliveryOptions: string[]
+  rating: number | null
+  importLicenseNumber?: string
+  countriesOfOrigin?: string[]
+  coldStorageDetails?: string
+  certifications?: string[]
+}
+const farms = farmsData as Farm[]
+const navGroups = {
+  'Red Meat': ['Beef', 'Pork'],
+  Poultry: ['Chicken', 'Duck'],
+  Fish: ['Salmon'],
+  Seafood: ['Shrimp / Prawn', 'Crab', 'Squid', 'Spiny Lobster', 'Shellfish', 'Sea Fish'],
+}
+const extraCategories: string[] = []
+
+const Icon = ({ name, size = 20 }: { name: string; size?: number }) => {
+  const paths: Record<string, React.ReactNode> = {
+    search: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </>
+    ),
+    user: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+      </>
+    ),
+    cart: (
+      <>
+        <path d="M3 4h2l2 11h11l2-7H7" />
+        <circle cx="9" cy="20" r="1" />
+        <circle cx="18" cy="20" r="1" />
+      </>
+    ),
+    menu: (
+      <>
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </>
+    ),
+    close: (
+      <>
+        <path d="m5 5 14 14M19 5 5 19" />
+      </>
+    ),
+    chevron: (
+      <>
+        <path d="m8 10 4 4 4-4" />
+      </>
+    ),
+    truck: (
+      <>
+        <path d="M3 6h11v11H3zM14 10h4l3 4v3h-7z" />
+        <circle cx="7" cy="19" r="2" />
+        <circle cx="18" cy="19" r="2" />
+      </>
+    ),
+    tag: (
+      <>
+        <path d="M4 4h7l9 9-7 7-9-9z" />
+        <circle cx="8" cy="8" r="1" />
+      </>
+    ),
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6l4 2" />
+      </>
+    ),
+    headset: (
+      <>
+        <path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14v4h3v-6H4M20 14v4h-3v-6h3M17 18c0 2-2 3-5 3" />
+      </>
+    ),
+    minus: <path d="M6 12h12" />,
+    plus: <path d="M12 6v12M6 12h12" />,
+    trash: (
+      <>
+        <path d="M5 7h14M9 7V4h6v3M8 10v8M12 10v8M16 10v8M6 7l1 14h10l1-14" />
+      </>
+    ),
+    arrow: <path d="m9 18 6-6-6-6" />,
+    mail: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m4 7 8 6 8-6" />
+      </>
+    ),
+    phone: <path d="M7 3H4c0 9 7 16 16 16v-3l-4-2-2 2c-3-1-5-3-6-6l2-2z" />,
+    heart: (
+      <path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.5 1-1a5.5 5.5 0 0 0 0-7.8Z" />
+    ),
+    star: <path d="m12 2.8 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2-4.5-4.4 6.3-.9Z" />,
+  }
+  return (
+    <svg
+      className="icon"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths[name]}
+    </svg>
+  )
+}
+
+function readRoute(): Route {
+  if (typeof window === 'undefined') return { page: 'home' }
+  const hash = window.location.hash.slice(1)
+  if (hash.startsWith('product/')) return { page: 'product', id: Number(hash.split('/')[1]) }
+  if (hash.startsWith('category/'))
+    return { page: 'category', category: decodeURIComponent(hash.split('/').slice(1).join('/')) }
+  if (hash === 'login') return { page: 'auth', mode: 'Login' }
+  if (hash === 'register') return { page: 'auth', mode: 'Create Account' }
+  if (
+    [
+      'membership',
+      'farmers',
+      'seller',
+      'customer',
+      'admin',
+      'checkout',
+      'order-confirmation',
+      'orders',
+      'tracking',
+      'favorites',
+    ].includes(hash) ||
+    hash.startsWith('farm/')
+  )
+    return { page: 'marketplace', slug: hash }
+--- Meatigo render tail ---
+    setSuccess(false)
+  }
+  const openModal = (name: string, monthlyPrice: number, annualPrice: number) => {
+    setSelectedPlan({
+      name,
+      price: annual ? annualPrice : monthlyPrice,
+      period: annual ? 'year' : 'month',
+    })
+    setForm(emptyForm)
+    setFormError('')
+    setSuccess(false)
+  }
+  const confirmMembership = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!selectedPlan || Object.values(form).some((value) => !value.trim())) {
+      setFormError('Please fill in all fields.')
+      return
+    }
+    localStorage.setItem('meatigo-tier', selectedPlan.name)
+    setCurrentTier(selectedPlan.name)
+    setTier?.(selectedPlan.name)
+    setFormError('')
+    setSuccess(true)
+    window.setTimeout(closeModal, 1800)
+  }
+  return (
+    <section className="section membership">
+      <div className="shell">
+        <SectionTitle title="Membership" subtitle="Save more while supporting local producers." />
+        <div className="billing-toggle">
+          <button
+            className={!annual ? 'active' : ''}
+            aria-pressed={!annual}
+            onClick={() => setAnnual(false)}
+          >
+            Monthly
+          </button>
+          <button
+            className={annual ? 'active' : ''}
+            aria-pressed={annual}
+            onClick={() => setAnnual(true)}
+          >
+            Annual <small>Save 15%</small>
+          </button>
+        </div>
+        <div className="plan-grid">
+          {plans.map((plan) => (
+            <div className={`plan ${plan.name === 'Silver' ? 'popular' : ''}`} key={plan.name}>
+              {plan.name === 'Silver' && <em>Most Popular</em>}
+              <h3>{plan.name}</h3>
+              <div className="plan-price">
+                <strong>{money(annual ? plan.annualPrice : plan.monthlyPrice)}</strong>
+                <span>/{annual ? 'year' : 'month'}</span>
+              </div>
+              <ul>
+                {plan.features.map((feature) => (
+                  <li key={feature}>✓ {feature}</li>
+                ))}
+              </ul>
+              <button
+                className={currentTier === plan.name ? 'secondary' : 'primary'}
+                onClick={() => openModal(plan.name, plan.monthlyPrice, plan.annualPrice)}
+              >
+                {currentTier === plan.name ? 'Current Plan' : `Join ${plan.name}`}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+      {selectedPlan && (
+        <div
+          className="membership-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeModal()
+          }}
+        >
+          <div
+            className="membership-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="membership-modal-title"
+          >
+            <button
+              className="membership-modal-close"
+              onClick={closeModal}
+              aria-label="Close membership form"
+            >
+              <Icon name="close" />
+            </button>
+            {success ? (
+              <div className="membership-success" role="status">
+                <strong>Welcome to Meatigo {selectedPlan.name}!</strong>
+                <p>Your membership is now active.</p>
+              </div>
+            ) : (
+              <>
+                <span className="eyebrow">MEATIGO MEMBERSHIP</span>
+                <h2 id="membership-modal-title">Join {selectedPlan.name}</h2>
+                <p className="membership-modal-price">
+                  {money(selectedPlan.price)}
+                  <span>/{selectedPlan.period}</span>
+                </p>
+                <form onSubmit={confirmMembership}>
+                  <label>
+                    Full Name
+                    <input
+                      value={form.fullName}
+                      onChange={(event) => setForm({ ...form, fullName: event.target.value })}
+                      autoComplete="name"
+                    />
+                  </label>
+                  <label>
+                    Email
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={(event) => setForm({ ...form, email: event.target.value })}
+                      autoComplete="email"
+                    />
+                  </label>
+                  <label>
+                    Phone Number
+                    <input
+                      type="tel"
+                      value={form.phone}
+                      onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                      autoComplete="tel"
+                    />
+                  </label>
+                  <label>
+                    Delivery Address
+                    <textarea
+                      rows={3}
+                      value={form.address}
+                      onChange={(event) => setForm({ ...form, address: event.target.value })}
+                      autoComplete="street-address"
+                    />
+                  </label>
+                  {formError && (
+                    <p className="membership-form-error" role="alert">
+                      {formError}
+                    </p>
+                  )}
+                  <button className="primary" type="submit">
+                    Confirm Membership
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function TrustStrip() {
+  const items = [
+    ['truck', 'Cold-Chain Delivery', 'Freshness protected'],
+    ['tag', 'Traceable Sources', 'Farm to door records'],
+    ['clock', 'ABA Pay & Wing', 'Secure local payment'],
+    ['headset', 'Customer Support', 'Khmer & English help'],
+  ]
+  return (
+    <section className="trust">
+      <div className="shell trust-grid">
+        {items.map(([icon, title, text]) => (
+          <div key={title}>
+            <i>
+              <Icon name={icon} size={28} />
+            </i>
+            <span>
+              <strong>{title}</strong>
+              <small>
+
+[truncated: omitted lines 658-1083 (13552 bytes, bytes 25565-39116)]
+
+n, and photos</small>
+              </span>
+            </div>
+            <div>
+              <b>4</b>
+              <span>
+                <strong>Receive orders</strong>
+                <small>Accept, prepare, and update status</small>
+              </span>
+            </div>
+          </div>
+        </section>
+      </>
+    )
+  if (active === 'products')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>My products</h2>
+            <p>Manage price, stock, availability, and approval status.</p>
+          </div>
+          <button className="primary" onClick={() => setActive('editor')}>
+            Add product
+          </button>
+        </div>
+        <div className="ws-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <b>Salmon Skin On</b>
+                  <small>Frozen · per kg</small>
+                </td>
+                <td>$20.50</td>
+                <td>
+                  <input className="ws-stock" type="number" min="0" step="1" defaultValue="0" />
+                </td>
+                <td>
+                  <Badge tone="warning">Draft</Badge>
+                </td>
+                <td>
+                  <button className="ws-link" onClick={() => setActive('editor')}>
+                    Edit
+                  </button>
+                  <button className="ws-link ws-danger-text">Deactivate</button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <b>Salmon Skinless</b>
+                  <small>Frozen · per kg</small>
+                </td>
+                <td>$22.00</td>
+                <td>
+                  <input className="ws-stock" type="number" min="0" step="1" defaultValue="0" />
+                </td>
+                <td>
+                  <Badge>Inactive</Badge>
+                </td>
+                <td>
+                  <button className="ws-link" onClick={() => setActive('editor')}>
+                    Edit
+                  </button>
+                  <button className="ws-link ws-danger-text">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )
+  if (active === 'editor') return <ProductEditor />
+  if (active === 'orders')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>Incoming orders</h2>
+            <p>Accept only orders you can fulfil.</p>
+          </div>
+          <select>
+            <option>All statuses</option>
+            <option>Needs response</option>
+            <option>Preparing</option>
+            <option>Completed</option>
+          </select>
+        </div>
+        <EmptyState
+          title="No incoming orders"
+          text="Orders containing your approved products will appear here."
+        />
+      </section>
+    )
+  if (active === 'sales')
+    return (
+      <>
+        <div className="ws-stats">
+          <Stat label="COMPLETED ORDERS" value="—" help="No order data connected" />
+          <Stat label="PRODUCT SALES" value="—" help="Shown after fulfilment" />
+          <Stat label="PERIOD" value="This month" help="Filter when data is available" />
+        </div>
+        <section className="ws-panel">
+          <EmptyState
+            title="No sales history"
+            text="Completed orders and product totals will appear here."
+          />
+        </section>
+      </>
+    )
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Farm or supplier profile</h2>
+          <p>Keep contact and business details accurate.</p>
+        </div>
+        <Badge tone="warning">Pending review</Badge>
+      </div>
+      <form className="ws-form" onSubmit={(event) => event.preventDefault()}>
+        <div>
+          <label>
+            Business name
+            <input placeholder="Business or farm name" />
+          </label>
+          <label>
+            Contact person
+            <input placeholder="Full name" />
+          </label>
+        </div>
+        <div>
+          <label>
+            Phone number
+            <input placeholder="+855 ..." />
+          </label>
+          <label>
+            Province
+            <select>
+              <option>Phnom Penh</option>
+              <option>Kandal</option>
+              <option>Other</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Business description
+          <textarea rows={4} placeholder="What do you supply?" />
+        </label>
+        <button className="primary">Save changes</button>
+      </form>
+    </section>
+  )
+}
+
+function ProductEditor() {
+  const [available, setAvailable] = useState(true)
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Add product</h2>
+          <p>Use verified information customers can understand.</p>
+        </div>
+        <Badge>Draft</Badge>
+      </div>
+      <form className="ws-form" onSubmit={(event) => event.preventDefault()}>
+        <div>
+          <label>
+            Product name
+            <input required placeholder="Example: Salmon Skin On" />
+          </label>
+          <label>
+            Category
+            <select>
+              <option>Salmon</option>
+              <option>Seafood</option>
+              <option>Poultry</option>
+              <option>Red meat</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Description
+          <textarea
+            required
+            rows={4}
+            placeholder="Describe the cut, condition, size, and suitable uses."
+          />
+        </label>
+        <div>
+          <label>
+            Price
+            <input required type="number" min="0" step="0.01" placeholder="0.00" />
+          </label>
+          <label>
+            Unit
+            <select>
+              <option>Per kg</option>
+              <option>Per pack</option>
+              <option>Per item</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <label>
+            Stock quantity
+            <input required type="number" min="0" step="1" placeholder="0" />
+          </label>
+          <label>
+            Country of origin
+            <input required placeholder="Country" />
+          </label>
+        </div>
+        <div>
+          <label>
+            Batch number
+            <input placeholder="Enter verified batch" />
+          </label>
+          <label>
+            Product photos
+            <input type="file" accept="image/*" multiple />
+          </label>
+        </div>
+        <label className="ws-check">
+          <input
+            type="checkbox"
+            checked={available}
+            onChange={(event) => setAvailable(event.target.checked)}
+          />
+          <span>
+            <b>Available for customers</b>
+            <small>Turn this off when the product cannot be ordered.</small>
+          </span>
+        </label>
+        <Notice title="Before submitting">
+          Confirm the price, stock, origin, and batch information. An administrator must approve a
+          new product.
+        </Notice>
+        <div className="ws-form-actions">
+          <button className="secondary">Save draft</button>
+          <button className="primary">Submit for approval</button>
+        </div>
+      </form>
+    </section>
+  )
+}
+
+function AdminPanel({ active }: { active: string }) {
+  if (active === 'overview')
+    return (
+      <>
+        <div className="ws-stats">
+          <Stat label="CUSTOMERS" value="—" help="Connect accounts to view" />
+          <Stat label="SELLERS" value="—" help="Connect applications to view" />
+          <Stat label="ORDERS" value="—" help="Connect orders to view" />
+          <Stat label="PRODUCTS" value="—" help="Connect catalog to view" />
+        </div>
+        <div className="ws-grid">
+          <section className="ws-panel">
+            <h2>Review queues</h2>
+            <ul className="ws-queue">
+              <li>
+                <span>Seller applications</span>
+                <Badge>Empty</Badge>
+              </li>
+              <li>
+                <span>Product submissions</span>
+                <Badge>Empty</Badge>
+              </li>
+              <li>
+                <span>Complaints and refunds</span>
+                <Badge>Empty</Badge>
+              </li>
+            </ul>
+          </section>
+          <section className="ws-panel">
+            <h2>System readiness</h2>
+            <Notice title="Authentication required" tone="warning">
+              Connect protected admin access before launch.
+            </Notice>
+            <Notice title="Database required" tone="warning">
+              Counts and review queues need persistent records.
+            </Notice>
+          </section>
+        </div>
+      </>
+    )
+  if (active === 'sellers')
+    return (
+      <ReviewQueue
+        title="Seller applications"
+        text="Review pending applications, then approve or reject with a reason."
+        empty="No seller applications"
+        actions={['Approve', 'Reject', 'Suspend', 'Reinstate']}
+      />
+    )
+  if (active === 'products')
+    return (
+      <ReviewQueue
+        title="Product submissions"
+        text="Check photos, origin, price, stock, and batch details."
+        empty="No products awaiting review"
+        actions={['Approve', 'Request changes', 'Reject']}
+      />
+    )
+  if (active === 'orders')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>All orders</h2>
+            <p>Monitor responsibility and progress through every stage.</p>
+          </div>
+          <select>
+            <option>All statuses</option>
+            <option>Pending</option>
+            <option>Paid</option>
+            <option>Shipped</option>
+            <option>Delivered</option>
+            <option>Cancelled</option>
+          </select>
+        </div>
+        <OrderFlow />
+        <EmptyState
+          title="No orders recorded"
+          text="Orders will appear here when persistent checkout is connected."
+        />
+      </section>
+    )
+  if (active === 'accounts')
+    return (
+      <ReviewQueue
+        title="Accounts and permissions"
+        text="Manage customer and seller access. Important changes require confirmation."
+        empty="No connected accounts"
+        actions={['View', 'Suspend', 'Reinstate']}
+      />
+    )
+  if (active === 'support')
+    return (
+      <ReviewQueue
+        title="Complaints and refunds"
+        text="Review evidence, contact the customer, and record a resolution."
+        empty="No open support requests"
+        actions={['Review', 'Resolve', 'Reject refund']}
+      />
+    )
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Delivery areas and fees</h2>
+          <p>Publish only confirmed service areas and fees.</p>
+        </div>
+        <button className="primary">Add area</button>
+      </div>
+      <form className="ws-form ws-delivery" onSubmit={(event) => event.preventDefault()}>
+        <label>
+          Area name
+          <input placeholder="Example: Central Phnom Penh" />
+        </label>
+        <label>
+          Covered districts
+          <input placeholder="Enter districts" />
+        </label>
+        <label>
+          Delivery fee
+          <input type="number" min="0" step="0.01" placeholder="0.00" />
+        </label>
+        <button className="primary">Save area</button>
+      </form>
+      <EmptyState
+        title="No delivery areas configured"
+        text="Add a service area before making delivery promises."
+      />
+    </section>
+  )
+}
+
+function ReviewQueue({
+  title,
+  text,
+  empty,
+  actions,
+}: {
+  title: string
+  text: string
+  empty: string
+  actions: string[]
+}) {
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+        <select>
+          <option>All statuses</option>
+          <option>Pending</option>
+          <option>Approved</option>
+          <option>Rejected</option>
+        </select>
+      </div>
+      <div className="ws-action-key">
+        <span>Available review actions:</span>
+        {actions.map((action) => (
+          <Badge key={action}>{action}</Badge>
+        ))}
+      </div>
+      <EmptyState
+        title={empty}
+        text="New records will appear here with timestamps and decision history."
+      />
+    </section>
+  )
+}
+
+function CustomerPanel({ active }: { active: string }) {
+  if (active === 'orders')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>My orders</h2>
+            <p>Review active and completed orders.</p>
+          </div>
+          <button className="primary" onClick={() => go('orders')}>
+            Open order history
+          </button>
+        </div>
+      </section>
+    )
+  if (active === 'tracking')
+    return (
+      <section className="ws-panel">
+        <h2>Track an order</h2>
+        <p>See the latest status recorded for every Meatigo order.</p>
+        <button className="primary" onClick={() => go('tracking')}>
+          Open tracking
+        </button>
+      </section>
+    )
+  if (active === 'favorites')
+    return (
+      <section className="ws-panel">
+        <h2>Saved favorites</h2>
+        <p>Return to your favorite cuts, catches, and farm products.</p>
+        <button className="primary" onClick={() => go('favorites')}>
+          View favorites
+        </button>
+      </section>
+    )
+  if (active === 'addresses')
+    return (
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>Saved addresses</h2>
+            <p>Save Phnom Penh delivery details for faster checkout.</p>
+          </div>
+          <button className="primary">Add address</button>
+        </div>
+        <EmptyState title="No saved addresses" text="Your delivery addresses will appear here." />
+      </section>
+    )
+  return (
+    <div className="ws-grid">
+      <section className="ws-panel">
+        <h2>Account details</h2>
+        <form className="ws-form" onSubmit={(event) => event.preventDefault()}>
+          <label>
+            Full name
+            <input placeholder="Your full name" />
+          </label>
+          <label>
+            Email address
+            <input type="email" placeholder="name@example.com" />
+          </label>
+          <label>
+            Phone number
+            <input placeholder="+855 ..." />
+          </label>
+          <button className="primary">Save profile</button>
+        </form>
+      </section>
+      <section className="ws-panel">
+        <h2>Quick actions</h2>
+        <div className="ws-quick">
+          <button onClick={() => go('category/Salmon')}>
+            Shop products <span>→</span>
+          </button>
+          <button onClick={() => go('orders')}>
+            View orders <span>→</span>
+          </button>
+          <button onClick={() => go('favorites')}>
+            Favorites <span>→</span>
+          </button>
+          <button onClick={() => go('tracking')}>
+            Track an order <span>→</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function OrderFlow() {
+  const stages = [
+    'Placed',
+    'Supplier confirms',
+    'Preparing',
+    'Delivery arranged',
+    'Delivered',
+    'Completed',
+  ]
+  return (
+    <div className="ws-order-flow">
+      {stages.map((stage, index) => (
+        <div key={stage} className={index === 0 ? 'active' : ''}>
+          <span>{index + 1}</span>
+          <b>{stage}</b>
+          {index === 1 && <small>Supplier accepts or reports out of stock</small>}
+          {index === 0 && <small>Customer may request cancellation</small>}
+        </div>
+      ))}
+    </div>
+  )
+}
+--- marketplace actions ---
+'use server'
+
+import { currentAppUserDocument } from '@/lib/app-auth'
+import { getPayloadClient } from '@/lib/payload'
+
+export type MarketplaceResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; message: string; fieldErrors?: Record<string, string> }
+
+export type OrderView = {
+  id: string
+  orderNumber: string
+  items: Array<{
+    productId: number
+    productName: string
+    quantity: number
+    unitPrice: number
+    lineTotal: number
+  }>
+  subtotal: number
+  deliveryFee: number
+  estimatedTotal: number
+  deliveryArea: 'central' | 'outer'
+  address: string
+  deliverySlot: string
+  paymentMethod: 'ABA' | 'WING' | 'COD'
+  status: string
+  statusHistory: Array<{ status: string; occurredAt: string; note?: string }>
+  createdAt: string
+}
+
+export type ReviewView = {
+  id: string
+  rating: number
+  title: string
+  comment: string
+  reviewerName: string
+  verifiedPurchase: boolean
+  createdAt: string
+}
+
+const errorMessage = (error: unknown, fallback: string) => {
+  if (
+    error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    typeof error.message === 'string'
+  ) {
+    return error.message
+  }
+  return fallback
+}
+
+const requireUser = async () => {
+  const user = await currentAppUserDocument()
+  if (!user) throw new Error('Sign in to continue.')
+  return user
+}
+
+const relationshipId = (value: unknown) =>
+  value && typeof value === 'object' && 'id' in value ? String(value.id) : String(value ?? '')
+
+const toOrderView = (order: Record<string, unknown>): OrderView => ({
+  id: String(order.id),
+  orderNumber: String(order.orderNumber),
+  items: (Array.isArray(order.items) ? order.items : []).map((item) => {
+    const row = item as Record<string, unknown>
+    return {
+      productId: Number(row.productId),
+      productName: String(row.productName),
+      quantity: Number(row.quantity),
+      unitPrice: Number(row.unitPrice),
+      lineTotal: Number(row.lineTotal),
+    }
+  }),
+  subtotal: Number(order.subtotal),
+  deliveryFee: Number(order.deliveryFee),
+  estimatedTotal: Number(order.estimatedTotal),
+  deliveryArea: order.deliveryArea === 'outer' ? 'outer' : 'central',
+  address: String(order.address),
+  deliverySlot: String(order.deliverySlot),
+  paymentMethod:
+    order.paymentMethod === 'WING' ? 'WING' : order.paymentMethod === 'COD' ? 'COD' : 'ABA',
+  status: String(order.status ?? 'placed'),
+  statusHistory: (Array.isArray(order.statusHistory) ? order.statusHistory : []).map((entry) => {
+    const row = entry as Record<string, unknown>
+    return {
+      status: String(row.status),
+      occurredAt: String(row.occurredAt),
+      note: row.note ? String(row.note) : undefined,
+    }
+  }),
+  createdAt: String(order.createdAt),
+})
+
+export async function listOrdersAction(): Promise<MarketplaceResult<OrderView[]>> {
+  try {
+    const user = await requireUser()
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'orders',
+      user,
+      overrideAccess: false,
+      depth: 0,
+      limit: 100,
+      sort: '-createdAt',
+    })
+    return {
+      ok: true,
+      data: result.docs.map((order) => toOrderView(order as unknown as Record<string, unknown>)),
+    }
+  } catch (error) {
+    return { ok: false, message: errorMessage(error, 'We could not load your orders.') }
+  }
+}
+
+export async function placeOrderAction(input: {
+  items: Array<{ productId: number; quantity: number }>
+  deliveryArea: string
+  address: string
+  deliverySlot: string
+  paymentMethod: string
+}): Promise<MarketplaceResult<OrderView>> {
+  const fieldErrors: Record<string, string> = {}
+  if (!Array.isArray(input.items) || !input.items.length) fieldErrors.cart = 'Your cart is empty.'
+  if (!['central', 'outer'].includes(input.deliveryArea))
+    fieldErrors.deliveryArea = 'Choose a delivery area.'
+  if (typeof input.address !== 'string' || input.address.trim().length < 8)
+    fieldErrors.address = 'Enter a complete delivery address.'
+  if (typeof input.deliverySlot !== 'string' || !input.deliverySlot.trim())
+    fieldErrors.deliverySlot = 'Choose a delivery slot.'
+  if (!['ABA', 'WING', 'COD'].includes(input.paymentMethod))
+    fieldErrors.paymentMethod = 'Choose a payment method.'
+  if (Object.keys(fieldErrors).length)
+    return { ok: false, message: 'Check the highlighted fields.', fieldErrors }
+
+  try {
+    const user = await requireUser()
+    const payload = await getPayloadClient()
+    const order = await payload.create({
+      collection: 'orders',
+      user,
+      overrideAccess: false,
+      context: { marketplaceOrderCreate: true },
+      data: {
+        items: input.items.map((item) => ({
+          productId: Number(item.productId),
+          quantity: Number(item.quantity),
+        })),
+        deliveryArea: input.deliveryArea,
+        address: input.address.trim(),
+        deliverySlot: input.deliverySlot.trim(),
+        paymentMethod: input.paymentMethod,
+      } as never,
+      depth: 0,
+    })
+    return { ok: true, data: toOrderView(order as unknown as Record<string, unknown>) }
+  } catch (error) {
+    return { ok: false, message: errorMessage(error, 'We could not place your order.') }
+  }
+}
+
+export async function listFavoriteProductIdsAction(): Promise<MarketplaceResult<number[]>> {
+  try {
+    const user = await requireUser()
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'favorites',
+      user,
+      overrideAccess: false,
+      depth: 0,
+      limit: 100,
+    })
+    return { ok: true, data: result.docs.map((favorite) => favorite.productId) }
+  } catch (error) {
+    return { ok: false, message: errorMessage(error, 'We could not load your favorites.') }
+  }
+}
+
+export async function toggleFavoriteAction(
+  productId: number,
+): Promise<MarketplaceResult<{ active: boolean }>> {
+  try {
+    const user = await requireUser()
+    const payload = await getPayloadClient()
+    const existing = await payload.find({
+      collection: 'favorites',
+      user,
+      overrideAccess: false,
+      where: { productId: { equals: Number(productId) } },
+      depth: 0,
+      limit: 1,
+    })
+    if (existing.docs[0]) {
+      await payload.delete({
+        collection: 'favorites',
+        id: relationshipId(existing.docs[0].id),
+        user,
+        overrideAccess: false,
+      })
+      return { ok: true, data: { active: false } }
+    }
+    await payload.create({
+      collection: 'favorites',
+      user,
+      overrideAccess: false,
+      data: { productId: Number(productId), user: relationshipId(user.id) },
+    })
+    return { ok: true, data: { active: true } }
+  } catch (error) {
+    return { ok: false, message: errorMessage(error, 'We could not update your favorites.') }
+  }
+}
+
+export async function listReviewsAction(
+  productId: number,
+): Promise<MarketplaceResult<ReviewView[]>> {
+  try {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection: 'reviews',
+      overrideAccess: false,
+      where: { productId: { equals: Number(productId) } },
+      depth: 0,
+      limit: 100,
+      sort: '-createdAt',
+    })
+    return {
+      ok: true,
+      data: result.docs.map((review) => ({
+        id: String(review.id),
+        rating: review.rating,
+        title: review.title ?? '',
+        comment: review.comment,
+        reviewerName: review.reviewerName,
+        verifiedPurchase: review.verifiedPurchase ?? false,
+        createdAt: review.createdAt,
+      })),
+    }
+  } catch (error) {
+    return { ok: false, message: errorMessage(error, 'We could not load reviews.') }
+  }
+}
+
+export async function createReviewAction(input: {
+  productId: number
+  rating: number
+  title: string
+  comment: string
+}): Promise<MarketplaceResult<ReviewView>> {
+  const fieldErrors: Record<string, string> = {}
+  if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5)
+    fieldErrors.rating = 'Choose a rating.'
+  if (typeof input.title !== 'string' || input.title.trim().length > 100)
+    fieldErrors.title = 'Keep the title under 100 characters.'
+  if (
+    typeof input.comment !== 'string' ||
+    input.comment.trim().length < 10 ||
+    input.comment.trim().length > 800
+  ) {
+    fieldErrors.comment = 'Write between 10 and 800 characters.'
+  }
+  if (Object.keys(fieldErrors).length)
+    return { ok: false, message: 'Check your review.', fieldErrors }
+
+  try {
+    const user = await requireUser()
+    const payload = await getPayloadClient()
+    const review = await payload.create({
+      collection: 'reviews',
+      user,
+      overrideAccess: false,
+      data: {
+        productId: Number(input.productId),
+        author: relationshipId(user.id),
+        reviewerName: String(user.fullName ?? 'Meatigo customer'),
+        rating: input.rating,
+        title: input.title.trim() || undefined,
+        comment: input.comment.trim(),
+      },
+      depth: 0,
+    })
+    return {
+      ok: true,
+      data: {
+        id: String(review.id),
+        rating: review.rating,
+        title: review.title ?? '',
+        comment: review.comment,
+        reviewerName: review.reviewerName,
+        verifiedPurchase: review.verifiedPurchase ?? false,
+        createdAt: review.createdAt,
+      },
+    }
+  } catch (error) {
+    return { ok: false, message: errorMessage(error, 'We could not publish your review.') }
+  }
+}
+
+--- stderr ---
+
+
+Use `read` on the stdout/stderr paths above for the full output.
