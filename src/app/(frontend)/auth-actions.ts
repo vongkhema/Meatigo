@@ -1,6 +1,6 @@
 'use server'
 
-import { appAuth } from '@/lib/app-auth'
+import { appAuth, type ProfilePatch } from '@/lib/app-auth'
 import type { AppUserView } from '@/lib/auth-types'
 
 export type AuthActionResult =
@@ -13,12 +13,8 @@ const clean = (formData: FormData, field: string) =>
   String(formData.get(field) ?? '').trim()
 
 const messageFromError = (error: unknown, fallback: string) => {
-  if (error && typeof error === 'object') {
-    const data = error as { message?: unknown; name?: unknown }
-    if (data.name === 'AuthenticationError') return 'The email or password is incorrect.'
-    if (typeof data.message === 'string' && /duplicate|unique|already/i.test(data.message)) {
-      return 'An account with this email already exists.'
-    }
+  if (error instanceof Error && error.message) {
+    return error.message
   }
   return fallback
 }
@@ -37,7 +33,10 @@ export async function createAccountAction(formData: FormData): Promise<AuthActio
     const user = await appAuth.signUp({ fullName, email, password, accountType })
     return { ok: true, user }
   } catch (error) {
-    return { ok: false, message: messageFromError(error, 'We could not create your account. Please try again.') }
+    return {
+      ok: false,
+      message: messageFromError(error, 'We could not create your account. Please try again.'),
+    }
   }
 }
 
@@ -53,7 +52,10 @@ export async function loginAction(formData: FormData): Promise<AuthActionResult>
     const user = await appAuth.login({ email, password })
     return { ok: true, user }
   } catch (error) {
-    return { ok: false, message: messageFromError(error, 'We could not sign you in. Please try again.') }
+    return {
+      ok: false,
+      message: messageFromError(error, 'We could not sign you in. Please try again.'),
+    }
   }
 }
 
@@ -64,4 +66,21 @@ export async function logoutAction(): Promise<{ ok: true }> {
 
 export async function currentUserAction(): Promise<AppUserView | null> {
   return appAuth.currentUser()
+}
+
+export async function updateProfileAction(patch: ProfilePatch): Promise<AuthActionResult> {
+  try {
+    const user = await appAuth.currentUser()
+    if (!user) return { ok: false, message: 'Sign in to update your profile.' }
+    if (patch.fullName !== undefined && patch.fullName.trim().length < 2) {
+      return { ok: false, message: 'Full name must be at least 2 characters.' }
+    }
+    const updated = await appAuth.updateProfile(String(user.id), patch)
+    return { ok: true, user: updated }
+  } catch (error) {
+    return {
+      ok: false,
+      message: messageFromError(error, 'We could not save your profile changes.'),
+    }
+  }
 }

@@ -7,12 +7,22 @@ import { currentUserAction } from './auth-actions'
 import { AuthExperience, RoleWorkspace } from './role-workspaces'
 import type { AppUserView } from '@/lib/auth-types'
 import {
+  cancelOrderAction,
   createReviewAction,
+  createSupportTicketAction,
+  listAddressesAction,
+  listCatalogProductsAction,
+  listDeliveryZonesAction,
   listFavoriteProductIdsAction,
   listOrdersAction,
   listReviewsAction,
   placeOrderAction,
+  saveMembershipAction,
+  submitContactMessageAction,
+  subscribeNewsletterAction,
   toggleFavoriteAction,
+  type AddressView,
+  type DeliveryZoneView,
   type OrderView,
   type ReviewView,
 } from './marketplace-actions'
@@ -93,7 +103,7 @@ type Route =
   | { page: 'auth'; mode: 'Login' | 'Create Account' }
   | { page: 'marketplace'; slug: string }
 
-const products = productsData as Product[]
+const seedProducts = productsData as Product[]
 type ProductImageSlot = 'card' | 'thumbnail' | 'main'
 const productImageConfig: Record<number, Partial<Record<ProductImageSlot, string>>> = {
   37: { card: liveBlueCrabs, thumbnail: liveBlueCrabsThumb, main: liveBlueCrabsMain },
@@ -255,7 +265,8 @@ function readRoute(): Route {
       'tracking',
       'favorites',
     ].includes(hash) ||
-    hash.startsWith('farm/')
+    hash.startsWith('farm/') ||
+    hash.startsWith('tracking/')
   )
     return { page: 'marketplace', slug: hash }
   if (['contact', 'delivery', 'refund'].includes(hash)) {
@@ -280,6 +291,7 @@ const money = (n: number) => `$${n.toFixed(2)}`
 
 function App() {
   const [route, setRoute] = useState<Route>({ page: 'home' })
+  const [products, setProducts] = useState<Product[]>(seedProducts)
   const [cart, setCart] = useState<CartItem[]>([])
   const [drawer, setDrawer] = useState(false)
   const [mobile, setMobile] = useState(false)
@@ -299,6 +311,11 @@ function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
   useEffect(() => {
+    listCatalogProductsAction().then((result) => {
+      if (result.ok && result.data.length > 0) setProducts(result.data)
+    })
+  }, [route])
+  useEffect(() => {
     try {
       const storedCart: unknown = JSON.parse(localStorage.getItem('meatigo-cart') || '[]')
       setCart(
@@ -308,7 +325,7 @@ function App() {
                 typeof item?.id === 'number' &&
                 typeof item?.qty === 'number' &&
                 item.qty > 0 &&
-                products.some((product) => product.id === item.id),
+                seedProducts.some((product) => product.id === item.id),
             )
           : [],
       )
@@ -335,6 +352,9 @@ function App() {
       setFavoriteIds(new Set())
       setPersistedOrders([])
       return
+    }
+    if (currentUser.membershipTier) {
+      setTier(currentUser.membershipTier)
     }
     listFavoriteProductIdsAction().then((result) => {
       if (result.ok) setFavoriteIds(new Set(result.data))
@@ -370,8 +390,15 @@ function App() {
     setCart((c) =>
       qty < 1 ? c.filter((x) => x.id !== id) : c.map((x) => (x.id === id ? { ...x, qty } : x)),
     )
+  const refreshOrders = () => {
+    if (!currentUser) return
+    listOrdersAction().then((result) => {
+      if (result.ok) setPersistedOrders(result.data)
+    })
+  }
   const completeOrder = (order: SimulatedOrder) => {
     setOrders((current) => [order, ...current])
+    refreshOrders()
     setCart([])
     setDrawer(false)
     go('order-confirmation')
@@ -563,13 +590,16 @@ function App() {
       </header>
 
       {search.trim().length > 1 ? (
-        <SearchResults query={search} add={add} clear={() => setSearch('')} />
+        <SearchResults products={products} query={search} add={add} clear={() => setSearch('')} />
       ) : (
         <>
-          {route.page === 'home' && <Home add={add} />}
-          {route.page === 'category' && <CategoryPage category={route.category} add={add} />}
+          {route.page === 'home' && <Home products={products} add={add} tier={tier} setTier={setTier} />}
+          {route.page === 'category' && (
+            <CategoryPage products={products} category={route.category} add={add} />
+          )}
           {route.page === 'product' && (
             <ProductPage
+              products={products}
               product={products.find((p) => p.id === route.id)}
               add={add}
               currentUser={currentUser}
@@ -581,6 +611,7 @@ function App() {
           {route.page === 'auth' && <AuthPage mode={route.mode} onAuthenticated={setCurrentUser} />}
           {route.page === 'marketplace' && (
             <MarketplacePage
+              products={products}
               slug={route.slug}
               tier={tier}
               setTier={setTier}
@@ -591,6 +622,7 @@ function App() {
               estimatedTotal={subtotal - discount}
               orders={orders}
               persistedOrders={persistedOrders}
+              onRefreshOrders={refreshOrders}
               favorites={favoriteIds}
               onToggleFavorite={toggleFavorite}
               onOrderComplete={completeOrder}
@@ -906,10 +938,12 @@ function ProductCard({ product, add }: { product: Product; add: (id: number) => 
 }
 
 function SearchResults({
+  products,
   query,
   add,
   clear,
 }: {
+  products: Product[]
   query: string
   add: (id: number) => void
   clear: () => void
@@ -960,10 +994,12 @@ function SearchResults({
 }
 
 function ProductRow({
+  products,
   title,
   filter,
   add,
 }: {
+  products: Product[]
   title: string
   filter: (p: Product) => boolean
   add: (id: number) => void
@@ -984,7 +1020,7 @@ function ProductRow({
 }
 
 const categoryImages: Record<string, string> = {
-  'Red Meat': '',
+  'Red Meat': beefCategoryImage,
   Poultry: '/categories/poultry.jpg',
   'Freshwater Fish': '/categories/fish.jpg',
   Seafood: '/categories/seafood.jpg',
@@ -1014,11 +1050,13 @@ function CategoryTiles({ title, items }: { title: string; items: string[] }) {
 }
 
 function CategoryProductBlock({
+  products,
   title,
   subtitle,
   items,
   add,
 }: {
+  products: Product[]
   title: string
   subtitle: string
   items: string[]
@@ -1093,7 +1131,17 @@ function Banner({
   )
 }
 
-function Home({ add }: { add: (id: number) => void }) {
+function Home({
+  products,
+  add,
+  tier,
+  setTier,
+}: {
+  products: Product[]
+  add: (id: number) => void
+  tier: string
+  setTier: (t: string) => void
+}) {
   return (
     <main>
       <section className="hero">
@@ -1130,25 +1178,33 @@ function Home({ add }: { add: (id: number) => void }) {
         </div>
       </section>
       <CategoryProductBlock
+        products={products}
         title="Red Meat"
         subtitle="Beef & Pork"
         items={['Beef', 'Pork']}
         add={add}
       />
       <CategoryProductBlock
+        products={products}
         title="Poultry"
         subtitle="Chicken & Duck"
         items={['Chicken', 'Duck']}
         add={add}
       />
-      <ProductRow title="Premium Salmon" filter={(p) => p.category === 'Salmon'} add={add} />
+      <ProductRow
+        products={products}
+        title="Premium Salmon"
+        filter={(p) => p.category === 'Salmon'}
+        add={add}
+      />
       <CategoryProductBlock
+        products={products}
         title="Seafood"
         subtitle="Shrimp, Crab, Squid & available seafood"
         items={['Shrimp / Prawn', 'Crab', 'Squid']}
         add={add}
       />
-      <Membership />
+      <Membership tier={tier} setTier={setTier} />
       <TrustStrip />
     </main>
   )
@@ -1193,11 +1249,18 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
   const [form, setForm] = useState(emptyForm)
   const [formError, setFormError] = useState('')
   const [success, setSuccess] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    setCurrentTier(tier)
+  }, [tier])
+
   const closeModal = () => {
     setSelectedPlan(null)
     setForm(emptyForm)
     setFormError('')
     setSuccess(false)
+    setSubmitting(false)
   }
   const openModal = (name: string, monthlyPrice: number, annualPrice: number) => {
     setSelectedPlan({
@@ -1209,16 +1272,31 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
     setFormError('')
     setSuccess(false)
   }
-  const confirmMembership = (event: React.FormEvent<HTMLFormElement>) => {
+  const confirmMembership = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!selectedPlan || Object.values(form).some((value) => !value.trim())) {
       setFormError('Please fill in all fields.')
       return
     }
+    setSubmitting(true)
+    setFormError('')
+    const res = await saveMembershipAction({
+      tier: selectedPlan.name,
+      billingPeriod: selectedPlan.period,
+      priceUsd: selectedPlan.price,
+      fullName: form.fullName,
+      email: form.email,
+      phone: form.phone,
+      address: form.address,
+    })
+    setSubmitting(false)
+    if (!res.ok) {
+      setFormError(res.message)
+      return
+    }
     localStorage.setItem('meatigo-tier', selectedPlan.name)
     setCurrentTier(selectedPlan.name)
     setTier?.(selectedPlan.name)
-    setFormError('')
     setSuccess(true)
     window.setTimeout(closeModal, 1800)
   }
@@ -1340,8 +1418,8 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
                       {formError}
                     </p>
                   )}
-                  <button className="primary" type="submit">
-                    Confirm Membership
+                  <button className="primary" type="submit" disabled={submitting}>
+                    {submitting ? 'Saving…' : 'Confirm Membership'}
                   </button>
                 </form>
               </>
@@ -1379,7 +1457,15 @@ function TrustStrip() {
   )
 }
 
-function CategoryPage({ category, add }: { category: string; add: (id: number) => void }) {
+function CategoryPage({
+  products,
+  category,
+  add,
+}: {
+  products: Product[]
+  category: string
+  add: (id: number) => void
+}) {
   const [sort, setSort] = useState('featured')
   const [inStock, setInStock] = useState(false)
   const [organic, setOrganic] = useState(false)
@@ -1406,7 +1492,7 @@ function CategoryPage({ category, add }: { category: string; add: (id: number) =
     if (sort === 'high') list.sort((a, b) => b.price - a.price)
     if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name))
     return list
-  }, [category, sort, inStock, organic, farm, maxPrice])
+  }, [products, category, sort, inStock, organic, farm, maxPrice])
   return (
     <main className="page-main">
       <div className="page-hero">
@@ -1537,12 +1623,14 @@ function ProductTraceability({ product }: { product: Product }) {
 }
 
 function ProductPage({
+  products,
   product,
   add,
   currentUser,
   favorite,
   onToggleFavorite,
 }: {
+  products: Product[]
   product?: Product
   add: (id: number, qty?: number) => void
   currentUser: AppUserView | null
@@ -1676,6 +1764,7 @@ function ProductPage({
       </section>
       <ReviewsPanel productId={product.id} currentUser={currentUser} />
       <ProductRow
+        products={products}
         title="You may also like"
         filter={(p) => p.category === product.category && p.id !== product.id}
         add={add}
@@ -1844,6 +1933,85 @@ function ReviewsPanel({
   )
 }
 
+function ContactForm() {
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [email, setEmail] = useState('')
+  const [message, setMessage] = useState('')
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
+  const [isPending, startTransition] = useTransition()
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setStatus(null)
+    startTransition(async () => {
+      const res = await submitContactMessageAction({ firstName, lastName, email, message })
+      if (!res.ok) {
+        setStatus({ ok: false, text: res.message })
+        return
+      }
+      setFirstName('')
+      setLastName('')
+      setEmail('')
+      setMessage('')
+      setStatus({ ok: true, text: 'Thank you! Our support team has received your message.' })
+    })
+  }
+
+  return (
+    <form className="form" onSubmit={handleSubmit}>
+      <div>
+        <label>
+          First name
+          <input
+            required
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            placeholder="Your first name"
+          />
+        </label>
+        <label>
+          Last name
+          <input
+            required
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            placeholder="Your last name"
+          />
+        </label>
+      </div>
+      <label>
+        Email address
+        <input
+          required
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
+      </label>
+      <label>
+        Message
+        <textarea
+          required
+          rows={5}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="How can we help?"
+        />
+      </label>
+      {status && (
+        <p className={status.ok ? 'review-message' : 'checkout-global-error'} role="status">
+          {status.text}
+        </p>
+      )}
+      <button type="submit" className="primary" disabled={isPending}>
+        {isPending ? 'Sending…' : 'Send Message'}
+      </button>
+    </form>
+  )
+}
+
 function InfoPage({ title }: { title: string }) {
   const content: Record<string, React.ReactNode> = {
     'Contact Us': (
@@ -1869,29 +2037,7 @@ function InfoPage({ title }: { title: string }) {
             <span>Mon–Fri, 8am–5pm</span>
           </div>
         </div>
-        <form className="form">
-          <div>
-            <label>
-              First name
-              <input placeholder="Your first name" />
-            </label>
-            <label>
-              Last name
-              <input placeholder="Your last name" />
-            </label>
-          </div>
-          <label>
-            Email address
-            <input type="email" placeholder="you@example.com" />
-          </label>
-          <label>
-            Message
-            <textarea rows={5} placeholder="How can we help?" />
-          </label>
-          <button type="button" className="primary">
-            Send Message
-          </button>
-        </form>
+        <ContactForm />
       </>
     ),
     'Delivery Information': (
@@ -1957,6 +2103,7 @@ function AuthPage({
 }
 
 function ImporterProfileDetails({ farm }: { farm: Farm }) {
+  const [certFile, setCertFile] = useState('')
   if (farm.sellerType !== 'Importer / Wholesaler') return null
   return (
     <section className="shell importer-profile-details">
@@ -1981,8 +2128,17 @@ function ImporterProfileDetails({ farm }: { farm: Farm }) {
         </div>
       </dl>
       <label>
-        Certificate upload <input type="file" accept=".pdf,.jpg,.jpeg,.png" />
-        <small>Prototype upload for food-safety and cold-chain certificates.</small>
+        Certificate upload{' '}
+        <input
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          onChange={(e) => setCertFile(e.target.files?.[0]?.name || '')}
+        />
+        <small>
+          {certFile
+            ? `Attached certificate file: ${certFile}`
+            : 'Upload food-safety and cold-chain compliance certificates.'}
+        </small>
       </label>
     </section>
   )
@@ -2005,12 +2161,48 @@ function CheckoutPage({
   onComplete: (order: SimulatedOrder) => void
   currentUser: AppUserView | null
 }) {
+  const [zones, setZones] = useState<DeliveryZoneView[]>([])
+  const [savedAddresses, setSavedAddresses] = useState<AddressView[]>([])
   const [deliveryArea, setDeliveryArea] = useState('')
   const [address, setAddress] = useState('')
   const [deliverySlot, setDeliverySlot] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<SimulatedOrder['paymentMethod'] | ''>('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [processing, setProcessing] = useState(false)
+
+  useEffect(() => {
+    listDeliveryZonesAction().then((res) => {
+      if (res.ok) setZones(res.data)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!currentUser) return
+    listAddressesAction().then((res) => {
+      if (res.ok && res.data.length > 0) {
+        setSavedAddresses(res.data)
+        const def = res.data.find((a) => a.isDefault) ?? res.data[0]
+        setDeliveryArea((prev) => prev || def.deliveryArea)
+        setAddress((prev) => prev || def.streetAddress)
+      }
+    })
+  }, [currentUser])
+
+  const selectedZone = zones.find((z) => z.code === deliveryArea || z.id === deliveryArea)
+  const deliveryFeeEstimate = selectedZone
+    ? selectedZone.freeOverUsd !== null &&
+      selectedZone.freeOverUsd !== undefined &&
+      estimatedTotal >= selectedZone.freeOverUsd
+      ? 0
+      : selectedZone.feeUsd
+    : deliveryArea === 'central' && estimatedTotal >= 75
+      ? 0
+      : deliveryArea === 'central'
+        ? 3
+        : deliveryArea === 'outer'
+          ? 6
+          : 0
+
   const choosePayment = (method: SimulatedOrder['paymentMethod']) => {
     setPaymentMethod(method)
     setErrors((current) => ({ ...current, paymentMethod: '' }))
@@ -2090,6 +2282,28 @@ function CheckoutPage({
         <div className="panel">
           <h2>Delivery details</h2>
           <form className="form checkout-form" noValidate onSubmit={submit}>
+            {savedAddresses.length > 0 && (
+              <label>
+                Saved addresses
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    const found = savedAddresses.find((a) => a.id === e.target.value)
+                    if (found) {
+                      setDeliveryArea(found.deliveryArea)
+                      setAddress(found.streetAddress)
+                    }
+                  }}
+                >
+                  <option value="">Choose a saved address…</option>
+                  {savedAddresses.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label} — {a.streetAddress}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               Delivery area
               <select
@@ -2100,8 +2314,19 @@ function CheckoutPage({
                 }}
               >
                 <option value="">Select your delivery area</option>
-                <option value="central">Central Phnom Penh · $3 or free over $75</option>
-                <option value="outer">Outer Phnom Penh and Kandal · $6</option>
+                {zones.length > 0 ? (
+                  zones.map((z) => (
+                    <option key={z.id} value={z.code}>
+                      {z.name} · ${z.feeUsd.toFixed(2)}
+                      {z.freeOverUsd ? ` or free over $${z.freeOverUsd}` : ''}
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <option value="central">Central Phnom Penh · $3 or free over $75</option>
+                    <option value="outer">Outer Phnom Penh and Kandal · $6</option>
+                  </>
+                )}
               </select>
               {errors.deliveryArea && <span className="checkout-error">{errors.deliveryArea}</span>}
             </label>
@@ -2174,8 +2399,12 @@ function CheckoutPage({
           </p>
           <div className="checkout-estimate">
             <span>Current cart estimate</span>
-            <strong>{money(estimatedTotal)}</strong>
-            <small>Delivery is calculated from your selected area.</small>
+            <strong>{money(estimatedTotal + deliveryFeeEstimate)}</strong>
+            <small>
+              {deliveryArea
+                ? `Includes ${deliveryFeeEstimate === 0 ? 'free' : money(deliveryFeeEstimate)} delivery.`
+                : 'Delivery is calculated from your selected area.'}
+            </small>
           </div>
           <div className="pay-logos checkout-payments">
             {(['ABA', 'WING', 'COD'] as const).map((method) => (
@@ -2325,10 +2554,19 @@ function StatusTimeline({ status }: { status: string }) {
 function OrdersPage({
   orders,
   persistedOrders,
+  onRefreshOrders,
 }: {
   orders: SimulatedOrder[]
   persistedOrders: OrderView[]
+  onRefreshOrders: () => void
 }) {
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null)
+  const [ticketOrderNumber, setTicketOrderNumber] = useState<string | null>(null)
+  const [ticketSubject, setTicketSubject] = useState('')
+  const [ticketMessage, setTicketMessage] = useState('')
+  const [feedback, setFeedback] = useState<string>('')
+  const [isPending, startTransition] = useTransition()
+
   const hasOrders = persistedOrders.length > 0 || orders.length > 0
   return (
     <main className="page-main">
@@ -2340,21 +2578,119 @@ function OrdersPage({
         </div>
       </div>
       <section className="shell collection">
+        {feedback && (
+          <p className="review-message" role="status" style={{ marginBottom: 16 }}>
+            {feedback}
+          </p>
+        )}
         {hasOrders ? (
           <div className="order-history">
             {persistedOrders.map((order) => (
-              <article className="panel persisted-order" key={order.id}>
-                <div>
-                  <strong>{order.orderNumber}</strong>
-                  <small>{new Date(order.createdAt).toLocaleString()}</small>
-                </div>
-                <span>{order.items.reduce((sum, item) => sum + item.quantity, 0)} items</span>
-                <b>{money(order.estimatedTotal)}</b>
-                <span className="order-status">{order.status.replaceAll('-', ' ')}</span>
-                <button className="secondary" onClick={() => go('tracking')}>
-                  Track order
-                </button>
-              </article>
+              <div key={order.id}>
+                <article className="panel persisted-order">
+                  <div>
+                    <strong>{order.orderNumber}</strong>
+                    <small>{new Date(order.createdAt).toLocaleString()}</small>
+                  </div>
+                  <span>{order.items.reduce((sum, item) => sum + item.quantity, 0)} items</span>
+                  <b>{money(order.estimatedTotal)}</b>
+                  <span className="order-status">{order.status.replaceAll('-', ' ')}</span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      className="secondary"
+                      onClick={() => go(`tracking/${encodeURIComponent(order.orderNumber)}`)}
+                    >
+                      Track order
+                    </button>
+                    {order.status === 'placed' &&
+                      (confirmCancelId === order.id ? (
+                        <button
+                          className="secondary"
+                          disabled={isPending}
+                          onClick={() => {
+                            startTransition(async () => {
+                              const res = await cancelOrderAction(order.id)
+                              setConfirmCancelId(null)
+                              setFeedback(
+                                res.ok
+                                  ? `Order ${order.orderNumber} cancelled.`
+                                  : res.message,
+                              )
+                              if (res.ok) onRefreshOrders()
+                            })
+                          }}
+                        >
+                          Confirm cancel
+                        </button>
+                      ) : (
+                        <button
+                          className="text-btn"
+                          onClick={() => setConfirmCancelId(order.id)}
+                        >
+                          Cancel
+                        </button>
+                      ))}
+                    <button
+                      className="text-btn"
+                      onClick={() => {
+                        setTicketOrderNumber(
+                          ticketOrderNumber === order.orderNumber ? null : order.orderNumber,
+                        )
+                        setTicketSubject(`Order ${order.orderNumber} support`)
+                        setTicketMessage('')
+                      }}
+                    >
+                      Report issue
+                    </button>
+                  </div>
+                </article>
+                {ticketOrderNumber === order.orderNumber && (
+                  <form
+                    className="panel form"
+                    style={{ marginTop: 8 }}
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      startTransition(async () => {
+                        const res = await createSupportTicketAction({
+                          orderNumber: order.orderNumber,
+                          subject: ticketSubject,
+                          message: ticketMessage,
+                          ticketType: 'refund',
+                        })
+                        if (!res.ok) {
+                          setFeedback(res.message)
+                          return
+                        }
+                        setTicketOrderNumber(null)
+                        setTicketMessage('')
+                        setFeedback(`Support request submitted for ${order.orderNumber}.`)
+                      })
+                    }}
+                  >
+                    <label>
+                      Subject
+                      <input
+                        required
+                        value={ticketSubject}
+                        onChange={(e) => setTicketSubject(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Describe issue or refund request
+                      <textarea
+                        required
+                        rows={3}
+                        value={ticketMessage}
+                        onChange={(e) => setTicketMessage(e.target.value)}
+                        placeholder="Include item condition details..."
+                      />
+                    </label>
+                    <button className="primary" type="submit" disabled={isPending}>
+                      {isPending ? 'Submitting…' : 'Submit support ticket'}
+                    </button>
+                  </form>
+                )}
+              </div>
             ))}
             {orders.map((order) => (
               <article className="panel legacy-order" key={`legacy-${order.id}`}>
@@ -2388,11 +2724,16 @@ function OrdersPage({
 function TrackingPage({
   orders,
   persistedOrders,
+  initialOrderNumber = '',
 }: {
   orders: SimulatedOrder[]
   persistedOrders: OrderView[]
+  initialOrderNumber?: string
 }) {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialOrderNumber)
+  useEffect(() => {
+    if (initialOrderNumber) setQuery(initialOrderNumber)
+  }, [initialOrderNumber])
   const normalized = query.trim().toLowerCase()
   const persisted = persistedOrders.find((order) => order.orderNumber.toLowerCase() === normalized)
   const legacy = orders.find((order) => order.id.toLowerCase() === normalized)
@@ -2462,10 +2803,12 @@ function TrackingPage({
 }
 
 function FavoritesPage({
+  products,
   favoriteIds,
   add,
   onToggleFavorite,
 }: {
+  products: Product[]
   favoriteIds: Set<number>
   add: (id: number) => void
   onToggleFavorite: (id: number) => void
@@ -2507,6 +2850,7 @@ function FavoritesPage({
 }
 
 function MarketplacePage({
+  products,
   slug,
   tier,
   setTier,
@@ -2517,10 +2861,12 @@ function MarketplacePage({
   estimatedTotal,
   orders,
   persistedOrders,
+  onRefreshOrders,
   favorites,
   onToggleFavorite,
   onOrderComplete,
 }: {
+  products: Product[]
   slug: string
   tier: string
   setTier: (t: string) => void
@@ -2531,6 +2877,7 @@ function MarketplacePage({
   estimatedTotal: number
   orders: SimulatedOrder[]
   persistedOrders: OrderView[]
+  onRefreshOrders: () => void
   favorites: Set<number>
   onToggleFavorite: (id: number) => void
   onOrderComplete: (order: SimulatedOrder) => void
@@ -2541,19 +2888,36 @@ function MarketplacePage({
     return <RoleWorkspace role="admin" currentUser={currentUser} onAuthChange={onAuthChange} />
   if (slug === 'orders')
     return currentUser ? (
-      <OrdersPage orders={orders} persistedOrders={persistedOrders} />
+      <OrdersPage
+        orders={orders}
+        persistedOrders={persistedOrders}
+        onRefreshOrders={onRefreshOrders}
+      />
     ) : (
       <AuthExperience mode="Login" onAuthenticated={onAuthChange} />
     )
-  if (slug === 'tracking')
+  if (slug === 'tracking' || slug.startsWith('tracking/')) {
+    const initialOrderNumber = slug.startsWith('tracking/')
+      ? decodeURIComponent(slug.split('/').slice(1).join('/'))
+      : ''
     return currentUser ? (
-      <TrackingPage orders={orders} persistedOrders={persistedOrders} />
+      <TrackingPage
+        orders={orders}
+        persistedOrders={persistedOrders}
+        initialOrderNumber={initialOrderNumber}
+      />
     ) : (
       <AuthExperience mode="Login" onAuthenticated={onAuthChange} />
     )
+  }
   if (slug === 'favorites')
     return currentUser ? (
-      <FavoritesPage favoriteIds={favorites} add={add} onToggleFavorite={onToggleFavorite} />
+      <FavoritesPage
+        products={products}
+        favoriteIds={favorites}
+        add={add}
+        onToggleFavorite={onToggleFavorite}
+      />
     ) : (
       <AuthExperience mode="Login" onAuthenticated={onAuthChange} />
     )
@@ -2620,9 +2984,10 @@ function MarketplacePage({
         </div>
         <ImporterProfileDetails farm={f} />
         <ProductRow
+          products={products}
           title={`Products from ${f.name}`}
           filter={(p) => p.farm === f.name}
-          add={() => {}}
+          add={add}
         />
       </main>
     )
@@ -2724,6 +3089,24 @@ function MarketplacePage({
 }
 
 function Footer() {
+  const [newsletterEmail, setNewsletterEmail] = useState('')
+  const [newsletterMsg, setNewsletterMsg] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  const handleSubscribe = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setNewsletterMsg('')
+    startTransition(async () => {
+      const res = await subscribeNewsletterAction(newsletterEmail)
+      if (!res.ok) {
+        setNewsletterMsg(res.message)
+        return
+      }
+      setNewsletterEmail('')
+      setNewsletterMsg('Subscribed! Watch your inbox for farm drops.')
+    })
+  }
+
   return (
     <footer>
       <div className="shell footer-grid">
@@ -2770,12 +3153,22 @@ function Footer() {
         <div className="newsletter">
           <h3>Keep in Touch</h3>
           <p>Fresh drops, farm stories and member-only offers.</p>
-          <div>
-            <input placeholder="Your email address" aria-label="Email address" />
-            <button aria-label="Subscribe">
-              <Icon name="arrow" />
-            </button>
-          </div>
+          <form onSubmit={handleSubscribe}>
+            <div>
+              <input
+                type="email"
+                required
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                placeholder="Your email address"
+                aria-label="Email address"
+              />
+              <button type="submit" aria-label="Subscribe" disabled={isPending}>
+                <Icon name="arrow" />
+              </button>
+            </div>
+          </form>
+          {newsletterMsg && <small role="status">{newsletterMsg}</small>}
           <div className="pay-logos">
             <b>ABA</b>
             <b>WING</b>
