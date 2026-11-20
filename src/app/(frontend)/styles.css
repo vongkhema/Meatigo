@@ -3994,6 +3994,33 @@ textarea {
   z-index: 50;
   background: #fff;
 }
+
+.action-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 140;
+  max-width: min(390px, calc(100vw - 32px));
+  padding: 14px 18px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 12px;
+  background: var(--burgundy-800);
+  color: #fff;
+  box-shadow: 0 18px 48px rgb(43 26 28 / 24%);
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.form-success,
+.newsletter-success {
+  color: #226443;
+  font-weight: 700;
+}
+
+.newsletter form {
+  display: flex;
+}
 .site-header .topbar {
   background: var(--burgundy-800);
   color: #fff;
