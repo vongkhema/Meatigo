@@ -26,8 +26,12 @@ import {
   type OrderView,
   type ReviewView,
 } from './marketplace-actions'
+import meatsByLinzHeaderMeatImg from '@/assets/images/regenerated_image_1795163150841.jpg'
 
-const meatsByLinzHeaderMeat = '/imports/meats-by-linz-header-meat.jpg'
+const meatsByLinzHeaderMeat =
+  typeof meatsByLinzHeaderMeatImg === 'string'
+    ? meatsByLinzHeaderMeatImg
+    : meatsByLinzHeaderMeatImg.src
 const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
 const tigerPrawns = '/imports/images-1.jpg'
 const liveBlueCrabsThumb = '/imports/1-dozen-live-blue-crabs-1-1.jpg'
@@ -585,6 +589,26 @@ function App() {
             <button className={activeNav('contact') ? 'active' : ''} onClick={() => go('contact')}>
               Contact Us
             </button>
+            <a
+              href="/farmer"
+              className="seller-portal-nav-btn"
+              style={{
+                marginLeft: '8px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                backgroundColor: '#FFF0F5',
+                color: '#D70F64',
+                fontWeight: 700,
+                fontSize: '12px',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                border: '1px solid #FBCFE8',
+              }}
+            >
+              🏪 Farmer Portal
+            </a>
           </div>
         </nav>
       </header>
@@ -1159,9 +1183,18 @@ function Home({
               <button className="primary" onClick={() => go('category/Red Meat')}>
                 Shop Now <Icon name="arrow" />
               </button>
-              <button className="secondary" onClick={() => go('seller')}>
-                Become a Seller
-              </button>
+              <a
+                href="/farmer"
+                className="secondary"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textDecoration: 'none',
+                }}
+              >
+                Become a Seller (Portal)
+              </a>
             </div>
           </div>
           <div className="hero-image">
@@ -3131,6 +3164,19 @@ function Footer() {
           <button onClick={() => go('delivery')}>Delivery Information</button>
           <button onClick={() => go('refund')}>Refund Policy</button>
           <button onClick={() => go('seller')}>Become a Seller</button>
+          <a
+            href="/farmer"
+            style={{
+              display: 'block',
+              color: '#D70F64',
+              fontWeight: 700,
+              marginTop: '4px',
+              textDecoration: 'none',
+              fontSize: '13px',
+            }}
+          >
+            🏪 Farmer Vendor Portal (Foodpanda Style)
+          </a>
         </div>
         <div>
           <h3>Head Office</h3>

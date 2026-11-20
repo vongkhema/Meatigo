@@ -1,0 +1,253 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FARMER
+  ADMIN
+  CUSTOMER
+}
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum PayoutStatus {
+  PENDING
+  PAID
+  REJECTED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  fullName  String
+  phone     String?
+  role      Role     @default(FARMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shop      Shop?
+  stockLogs StockLog[]
+
+  @@map("users")
+}
+
+model Shop {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  phone              String?
+  address            String?
+  logo               String?
+  coverImage         String?
+  description        String?
+  isOpen             Boolean  @default(true)
+  autoAccept         Boolean  @default(false)
+  prepTimeMinutes    Int      @default(20)
+  deliveryRadiusKm   Float    @default(10.0)
+  commissionRate     Float    @default(0.075) // 7.5% default platform commission
+  openingHours       Json?    // e.g. { "mon": { "open": "08:00", "close": "20:00", "closed": false }, ... }
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  categories    Category[]
+  products      Product[]
+  orders        Order[]
+  stockLogs     StockLog[]
+  reviews       Review[]
+  promotions    Promotion[]
+  payouts       Payout[]
+  notifications Notification[]
+
+  @@map("shops")
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  shopId    String
+  shop      Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name      String
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  products  Product[]
+
+  @@unique([shopId, name])
+  @@map("categories")
+}
+
+model Product {
+  id                 String      @id @default(uuid())
+  shopId             String
+  shop               Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  categoryId         String
+  category           Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name               String
+  description        String?
+  price              Float
+  unit               String      @default("kg") // e.g. kg, pack, portion, 500g
+  imageUrl           String?
+  stockQty           Int         @default(0)
+  lowStockThreshold  Int         @default(5)
+  isAvailable        Boolean     @default(true)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  stockLogs  StockLog[]
+  orderItems OrderItem[]
+  reviews    Review[]
+
+  @@index([shopId, isAvailable])
+  @@map("products")
+}
+
+model StockLog {
+  id          String   @id @default(uuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  shopId      String
+  shop        Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  changeQty   Int      // positive for restock, negative for deduction
+  previousQty Int
+  newQty      Int
+  reason      String   // e.g. "MANUAL_RESTOCK", "ORDER_FULFILLMENT", "INVENTORY_AUDIT"
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([shopId, productId])
+  @@map("stock_logs")
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      @unique
+  shopId          String
+  shop            Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customerName    String
+  customerPhone   String
+  customerAddress String
+  deliveryArea    String?     @default("Central Phnom Penh")
+  deliverySlot    String?
+  notes           String?
+  subtotal        Float
+  deliveryFee     Float       @default(0)
+  commissionFee   Float       @default(0)
+  totalAmount     Float
+  status          OrderStatus @default(NEW)
+  rejectionReason String?
+  paymentMethod   String      @default("ABA")
+  statusHistory   Json?       // array of { status, occurredAt, note }
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  items OrderItem[]
+
+  @@index([shopId, status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String
+  unitPrice   Float
+  quantity    Int
+  lineTotal   Float
+
+  @@map("order_items")
+}
+
+model Review {
+  id           String    @id @default(uuid())
+  shopId       String
+  shop         Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  customerName String
+  rating       Int       // 1 - 5
+  comment      String
+  reply        String?
+  repliedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([shopId, rating])
+  @@map("reviews")
+}
+
+model Promotion {
+  id             String       @id @default(uuid())
+  shopId         String
+  shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  code           String
+  description    String?
+  discountType   DiscountType @default(PERCENTAGE)
+  discountValue  Float
+  minOrderAmount Float        @default(0)
+  maxDiscount    Float?
+  usageLimit     Int?
+  usedCount      Int          @default(0)
+  isActive       Boolean      @default(true)
+  startDate      DateTime?
+  endDate        DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([shopId, code])
+  @@map("promotions")
+}
+
+model Payout {
+  id            String       @id @default(uuid())
+  shopId        String
+  shop          Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  amount        Float
+  status        PayoutStatus @default(PENDING)
+  bankName      String
+  accountNumber String
+  accountName   String
+  note          String?
+  requestedAt   DateTime     @default(now())
+  processedAt   DateTime?
+
+  @@index([shopId, status])
+  @@map("payouts")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  type      String   // NEW_ORDER, REVIEW, PAYOUT, LOW_STOCK, SYSTEM
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([shopId, isRead])
+  @@map("notifications")
+}
