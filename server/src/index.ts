@@ -1,0 +1,29 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import { prisma } from "./lib/prisma.js";
+import authRouter from "./routes/auth.js";
+
+const app = express();
+
+app.use(helmet());
+app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
+app.use(express.json());
+
+app.get("/api/v1/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ success: true, data: { status: "ok", database: "connected" } });
+  } catch {
+    res.status(500).json({
+      success: false,
+      error: { code: "DB_ERROR", message: "Database not reachable" },
+    });
+  }
+});
+
+app.use("/api/v1/auth", authRouter);
+
+const port = Number(process.env.PORT) || 4000;
+app.listen(port, () => console.log(`API running on http://localhost:${port}`));
