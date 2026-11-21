@@ -93,7 +93,7 @@ type Route =
   | { page: 'auth'; mode: 'Login' | 'Create Account' }
   | { page: 'marketplace'; slug: string }
 
-const products = productsData as Product[]
+let products = productsData as Product[]
 type ProductImageSlot = 'card' | 'thumbnail' | 'main'
 const productImageConfig: Record<number, Partial<Record<ProductImageSlot, string>>> = {
   37: { card: liveBlueCrabs, thumbnail: liveBlueCrabsThumb, main: liveBlueCrabsMain },
@@ -278,7 +278,8 @@ const go = (hash = '') => {
 }
 const money = (n: number) => `$${n.toFixed(2)}`
 
-function App() {
+function App({ initialProducts }: { initialProducts?: Product[] }) {
+  if (initialProducts?.length) products = initialProducts
   const [route, setRoute] = useState<Route>({ page: 'home' })
   const [cart, setCart] = useState<CartItem[]>([])
   const [drawer, setDrawer] = useState(false)

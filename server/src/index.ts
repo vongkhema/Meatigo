@@ -4,6 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { prisma } from "./lib/prisma.js";
 import authRouter from "./routes/auth.js";
+import productsRouter from "./routes/products.js";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get("/api/v1/health", async (_req, res) => {
 });
 
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/products", productsRouter);
 
 const port = Number(process.env.PORT) || 4000;
 app.listen(port, () => console.log(`API running on http://localhost:${port}`));
