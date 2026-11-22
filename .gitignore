@@ -21,3 +21,5 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+server/.env
+server/node_modules

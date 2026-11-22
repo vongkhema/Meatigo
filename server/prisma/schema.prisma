@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CONFIRMED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  KHQR
+  ABA
+  WING
+  CARD
+  COD
+}
+
+enum PaymentStatus {
+  PENDING
+  AWAITING_VERIFICATION
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  phone        String?  @unique
+  name         String
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  isActive     Boolean  @default(true)
+  orders       Order[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  name     String
+  group    String
+  slug     String    @unique
+  products Product[]
+}
+
+model Farm {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  location   String    @default("")
+  province   String    @default("")
+  sellerType String    @default("")
+  products   Product[]
+}
+
+model Product {
+  id            Int         @id @default(autoincrement())
+  name          String
+  priceCents    Int
+  oldPriceCents Int?
+  sizeLabel     String      @default("")
+  stockQty      Int         @default(0)
+  imageUrl      String?
+  description   String?
+  tags          String[]
+  organic       Boolean     @default(false)
+  batch         String?
+  isActive      Boolean     @default(true)
+  categoryId    String
+  category      Category    @relation(fields: [categoryId], references: [id])
+  farmId        String
+  farm          Farm        @relation(fields: [farmId], references: [id])
+  orderItems    OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([categoryId])
+  @@index([farmId])
+}
+
+model Order {
+  id               String               @id @default(uuid())
+  orderNo          String               @unique
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id])
+  status           OrderStatus          @default(PENDING_PAYMENT)
+  deliveryArea     String
+  deliveryAddress  String
+  deliverySlot     String
+  paymentMethod    PaymentMethod
+  subtotalCents    Int
+  deliveryFeeCents Int                  @default(0)
+  totalCents       Int
+  items            OrderItem[]
+  payments         Payment[]
+  history          OrderStatusHistory[]
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id             String  @id @default(uuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      Int
+  product        Product @relation(fields: [productId], references: [id])
+  nameSnapshot   String
+  unitPriceCents Int
+  qty            Int
+}
+
+model OrderStatusHistory {
+  id          String      @id @default(uuid())
+  orderId     String
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status      OrderStatus
+  note        String?
+  changedById String?
+  createdAt   DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Payment {
+  id           String        @id @default(uuid())
+  orderId      String
+  order        Order         @relation(fields: [orderId], references: [id])
+  method       PaymentMethod
+  status       PaymentStatus @default(PENDING)
+  amountCents  Int
+  providerRef  String?
+  khqrPayload  String?
+  expiresAt    DateTime?
+  paidAt       DateTime?
+  verifiedById String?
+  verifiedAt   DateTime?
+  note         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([orderId])
+  @@index([status, createdAt])
+}
