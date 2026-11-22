@@ -16,6 +16,7 @@ import {
   type OrderView,
   type ReviewView,
 } from './marketplace-actions'
+import KhqrPayment from './KhqrPayment'
 
 const meatsByLinzHeaderMeat = '/imports/meats-by-linz-header-meat.jpg'
 const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
@@ -79,7 +80,7 @@ type SimulatedOrder = {
   deliveryMethod: string
   address: string
   deliverySlot: string
-  paymentMethod: 'ABA' | 'WING' | 'COD'
+  paymentMethod: 'KHQR' | 'ABA' | 'WING' | 'COD'
   timestamp: string
   status?: string
   statusHistory?: Array<{ status: string; occurredAt: string; note?: string }>
@@ -2023,6 +2024,7 @@ function ImporterProfileDetails({ farm }: { farm: Farm }) {
 }
 
 const paymentLabels: Record<SimulatedOrder['paymentMethod'], string> = {
+  KHQR: 'ABA Pay (KHQR)',
   ABA: 'ABA Pay',
   WING: 'Wing',
   COD: 'Cash on Delivery (COD)',
@@ -2045,6 +2047,7 @@ function CheckoutPage({
   const [paymentMethod, setPaymentMethod] = useState<SimulatedOrder['paymentMethod'] | ''>('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [processing, setProcessing] = useState(false)
+  const [pending, setPending] = useState<SimulatedOrder | null>(null)
   const choosePayment = (method: SimulatedOrder['paymentMethod']) => {
     setPaymentMethod(method)
     setErrors((current) => ({ ...current, paymentMethod: '' }))
@@ -2074,7 +2077,7 @@ function CheckoutPage({
           return
         }
         const order = result.data
-        onComplete({
+        const placed: SimulatedOrder = {
           id: order.orderNumber,
           items: order.items.map((item) => ({
             id: item.productId,
@@ -2095,7 +2098,9 @@ function CheckoutPage({
           timestamp: order.createdAt,
           status: order.status,
           statusHistory: order.statusHistory,
-        })
+        }
+        if (order.paymentMethod === 'KHQR') setPending(placed)
+        else onComplete(placed)
       })
       .finally(() => setProcessing(false))
   }
@@ -2111,6 +2116,14 @@ function CheckoutPage({
           </button>
         </div>
       </main>
+    )
+  if (pending)
+    return (
+      <KhqrPayment
+        orderNo={pending.id}
+        onPaid={() => onComplete({ ...pending, status: 'PAID' })}
+        onBack={() => setPending(null)}
+      />
     )
   return (
     <main className="page-main">
@@ -2177,9 +2190,7 @@ function CheckoutPage({
                 }
               >
                 <option value="">Select payment method</option>
-                <option value="ABA">ABA Pay</option>
-                <option value="WING">Wing</option>
-                <option value="COD">Cash on Delivery (COD)</option>
+                <option value="KHQR">ABA Pay (KHQR)</option>
               </select>
               {errors.paymentMethod && (
                 <span className="checkout-error">{errors.paymentMethod}</span>

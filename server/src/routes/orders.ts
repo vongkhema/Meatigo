@@ -8,8 +8,9 @@ const router = Router();
 router.use(authenticate);
 
 // Placeholder delivery fees in cents. We will match these to your design later.
-const DELIVERY_FEE_CENTS: Record<string, number> = { central: 150 };
-const DEFAULT_DELIVERY_FEE_CENTS = 300;
+const DELIVERY_FEE_CENTS: Record<string, number> = { central: 300, outer: 600 };
+const DEFAULT_DELIVERY_FEE_CENTS = 600;
+const FREE_CENTRAL_OVER_CENTS = 7500; // central delivery is free over $75
 
 class HttpError extends Error {
   status: number;
@@ -143,7 +144,9 @@ router.post("/", async (req, res) => {
       }
 
       const deliveryFeeCents =
-        DELIVERY_FEE_CENTS[input.deliveryArea] ?? DEFAULT_DELIVERY_FEE_CENTS;
+        input.deliveryArea === "central" && subtotalCents > FREE_CENTRAL_OVER_CENTS
+          ? 0
+          : (DELIVERY_FEE_CENTS[input.deliveryArea] ?? DEFAULT_DELIVERY_FEE_CENTS);
       const totalCents = subtotalCents + deliveryFeeCents;
       const isCod = input.paymentMethod === "COD";
       const status = isCod ? "CONFIRMED" : "PENDING_PAYMENT";

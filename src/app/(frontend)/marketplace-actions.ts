@@ -2,6 +2,7 @@
 
 import { currentAppUserDocument } from '@/lib/app-auth'
 import { getPayloadClient } from '@/lib/payload'
+import { expressListOrders, expressPlaceOrder } from './express-orders'
 
 export type MarketplaceResult<T> =
   | { ok: true; data: T }
@@ -23,7 +24,7 @@ export type OrderView = {
   deliveryArea: 'central' | 'outer'
   address: string
   deliverySlot: string
-  paymentMethod: 'ABA' | 'WING' | 'COD'
+  paymentMethod: 'KHQR' | 'ABA' | 'WING' | 'COD'
   status: string
   statusHistory: Array<{ status: string; occurredAt: string; note?: string }>
   createdAt: string
@@ -94,6 +95,7 @@ const toOrderView = (order: Record<string, unknown>): OrderView => ({
 })
 
 export async function listOrdersAction(): Promise<MarketplaceResult<OrderView[]>> {
+  if (process.env.AUTH_PROVIDER === 'express') return expressListOrders()
   try {
     const user = await requireUser()
     const payload = await getPayloadClient()
@@ -129,10 +131,11 @@ export async function placeOrderAction(input: {
     fieldErrors.address = 'Enter a complete delivery address.'
   if (typeof input.deliverySlot !== 'string' || !input.deliverySlot.trim())
     fieldErrors.deliverySlot = 'Choose a delivery slot.'
-  if (!['ABA', 'WING', 'COD'].includes(input.paymentMethod))
+  if (!['KHQR', 'ABA', 'WING', 'COD'].includes(input.paymentMethod))
     fieldErrors.paymentMethod = 'Choose a payment method.'
   if (Object.keys(fieldErrors).length)
     return { ok: false, message: 'Check the highlighted fields.', fieldErrors }
+  if (process.env.AUTH_PROVIDER === 'express') return expressPlaceOrder(input)
 
   try {
     const user = await requireUser()
