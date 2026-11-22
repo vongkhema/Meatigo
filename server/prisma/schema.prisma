@@ -27,7 +27,9 @@ enum OrderStatus {
 enum PaymentMethod {
   KHQR
   ABA
+  WING
   CARD
+  COD
 }
 
 enum PaymentStatus {
@@ -35,6 +37,7 @@ enum PaymentStatus {
   AWAITING_VERIFICATION
   PAID
   FAILED
+  EXPIRED
   REFUNDED
 }
 
@@ -94,19 +97,23 @@ model Product {
 }
 
 model Order {
-  id               String      @id @default(uuid())
-  orderNo          String      @unique
+  id               String               @id @default(uuid())
+  orderNo          String               @unique
   userId           String
-  user             User        @relation(fields: [userId], references: [id])
-  status           OrderStatus @default(PENDING_PAYMENT)
-  subtotalCents    Int
-  deliveryFeeCents Int         @default(0)
-  totalCents       Int
+  user             User                 @relation(fields: [userId], references: [id])
+  status           OrderStatus          @default(PENDING_PAYMENT)
+  deliveryArea     String
   deliveryAddress  String
+  deliverySlot     String
+  paymentMethod    PaymentMethod
+  subtotalCents    Int
+  deliveryFeeCents Int                  @default(0)
+  totalCents       Int
   items            OrderItem[]
   payments         Payment[]
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  history          OrderStatusHistory[]
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -123,14 +130,35 @@ model OrderItem {
   qty            Int
 }
 
-model Payment {
-  id          String        @id @default(uuid())
+model OrderStatusHistory {
+  id          String      @id @default(uuid())
   orderId     String
-  order       Order         @relation(fields: [orderId], references: [id])
-  method      PaymentMethod
-  status      PaymentStatus @default(PENDING)
-  amountCents Int
-  providerRef String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status      OrderStatus
+  note        String?
+  changedById String?
+  createdAt   DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Payment {
+  id           String        @id @default(uuid())
+  orderId      String
+  order        Order         @relation(fields: [orderId], references: [id])
+  method       PaymentMethod
+  status       PaymentStatus @default(PENDING)
+  amountCents  Int
+  providerRef  String?
+  khqrPayload  String?
+  expiresAt    DateTime?
+  paidAt       DateTime?
+  verifiedById String?
+  verifiedAt   DateTime?
+  note         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([orderId])
+  @@index([status, createdAt])
 }

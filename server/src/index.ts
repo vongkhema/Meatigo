@@ -5,6 +5,8 @@ import helmet from "helmet";
 import { prisma } from "./lib/prisma.js";
 import authRouter from "./routes/auth.js";
 import productsRouter from "./routes/products.js";
+import ordersRouter from "./routes/orders.js";
+import paymentsRouter from "./routes/payments.js";
 
 const app = express();
 
@@ -26,6 +28,8 @@ app.get("/api/v1/health", async (_req, res) => {
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productsRouter);
+app.use("/api/v1/orders", ordersRouter);
+app.use("/api/v1/payments", paymentsRouter);
 
 const port = Number(process.env.PORT) || 4000;
 app.listen(port, () => console.log(`API running on http://localhost:${port}`));
