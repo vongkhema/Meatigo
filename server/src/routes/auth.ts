@@ -22,7 +22,7 @@ const loginSchema = z.object({
 function signToken(user: { id: string; role: string }) {
   return jwt.sign({ role: user.role }, process.env.JWT_ACCESS_SECRET!, {
     subject: user.id,
-    expiresIn: "15m",
+    expiresIn: "2h",
   });
 }
 

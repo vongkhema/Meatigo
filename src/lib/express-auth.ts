@@ -6,7 +6,7 @@ import { cookies } from 'next/headers'
 import type { AppUserView } from '@/lib/auth-types'
 
 const TOKEN_COOKIE = 'meatigo-token'
-const MAX_AGE = 60 * 15 // matches the 15-minute token from the API
+const MAX_AGE = 60 * 60 * 2 // matches the 15-minute token from the API
 
 const http = axios.create({
   baseURL: process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL,

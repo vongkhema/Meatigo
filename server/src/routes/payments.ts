@@ -14,6 +14,10 @@ router.use(authenticate);
 // later by setting KHQR_ACCOUNT_ID in server/.env
 const ACCOUNT_ID = process.env.KHQR_ACCOUNT_ID ?? "meatigo@devb";
 const MERCHANT_NAME = process.env.KHQR_MERCHANT_NAME ?? "Meatigo";
+const MERCHANT_CITY = process.env.KHQR_MERCHANT_CITY ?? "Phnom Penh";
+// ABA business/personal QRs are "merchant" type: set these to use your real ABA account
+const MERCHANT_ID = process.env.KHQR_MERCHANT_ID;
+const ACQUIRING_BANK = process.env.KHQR_ACQUIRING_BANK ?? "ABA Bank";
 const EXPIRE_MINUTES = Number(process.env.KHQR_EXPIRE_MINUTES) || 15;
 const SIMULATION = (process.env.PAYMENT_MODE ?? "simulation") !== "live";
 
@@ -67,9 +71,12 @@ router.post(
     if (!stillValid) {
       expiresAt = new Date(Date.now() + EXPIRE_MINUTES * 60 * 1000);
       const result = KHQR.generate({
-        tag: TAG.INDIVIDUAL,
+        ...(MERCHANT_ID
+          ? { tag: TAG.MERCHANT, merchantID: MERCHANT_ID, acquiringBank: ACQUIRING_BANK }
+          : { tag: TAG.INDIVIDUAL }),
         accountID: ACCOUNT_ID,
         merchantName: MERCHANT_NAME,
+        merchantCity: MERCHANT_CITY,
         currency: CURRENCY.USD,
         amount: payment.amountCents / 100,
         expirationTimestamp: expiresAt.getTime(),
