@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520" role="img" aria-labelledby="title desc">
+  <title id="title">Meatigo stacked logo</title>
+  <desc id="desc">Burgundy circular M badge above the Meatigo wordmark and Farm-Direct Cambodia tagline.</desc>
+  <rect id="Background" width="520" height="520" fill="#FAF1E4"/>
+  <g id="Stacked Logo">
+    <g id="Badge" transform="translate(170 54)">
+      <circle id="Badge Fill" cx="90" cy="90" r="90" fill="#800020"/>
+      <circle id="Gold Ring" cx="90" cy="90" r="78" fill="none" stroke="#B8923F" stroke-width="3.5"/>
+      <path id="M Mark" d="M54 127V70L90 111L126 70V127" fill="none" stroke="#FAF1E4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="Farm Leaf" transform="translate(90 44) rotate(-18)">
+        <path id="Leaf Fill" d="M0 0C13-18 32-15 38-9C26 9 11 12 0 0Z" fill="#B8923F"/>
+        <path id="Leaf Vein" d="M6-1C16-5 25-7 33-8" fill="none" stroke="#800020" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g id="Wordmark Group" transform="translate(260 292)" text-anchor="middle">
+      <text id="Wordmark" x="0" y="70" fill="#4A0013" font-family="'Playfair Display', Georgia, serif" font-size="76" font-weight="700" letter-spacing="-2">Meatigo</text>
+      <text id="Tagline" x="3" y="116" fill="#800020" font-family="'DM Sans', Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="5.5">FARM-DIRECT · CAMBODIA</text>
+    </g>
+  </g>
+</svg>

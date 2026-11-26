@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Meatigo app icon</title>
+  <desc id="desc">Burgundy circular badge with a cream M and gold farm leaf.</desc>
+  <rect id="Background" width="256" height="256" fill="#FAF1E4"/>
+  <g id="Icon Only" transform="translate(28 28)">
+    <circle id="Badge Fill" cx="100" cy="100" r="100" fill="#800020"/>
+    <circle id="Gold Ring" cx="100" cy="100" r="86" fill="none" stroke="#B8923F" stroke-width="4"/>
+    <path id="M Mark" d="M60 142V78L100 124L140 78V142" fill="none" stroke="#FAF1E4" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="Farm Leaf" transform="translate(100 48) rotate(-18)">
+      <path id="Leaf Fill" d="M0 0C15-21 37-17 44-10C30 11 13 14 0 0Z" fill="#B8923F"/>
+      <path id="Leaf Vein" d="M7-1C18-6 29-8 38-9" fill="none" stroke="#800020" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

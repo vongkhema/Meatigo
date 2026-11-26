@@ -1,0 +1,231 @@
+[
+  {
+    "id": 1,
+    "name": "Kampong Cham Cattle Farm",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Livestock Farmer",
+    "location": "Kampong Cham",
+    "district": "Sample District",
+    "province": "Kampong Cham",
+    "products": "Beef only",
+    "image": "/placeholders/red-meat.svg",
+    "story": "Sample seller profile for Kampong Cham Cattle Farm, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "12 years",
+    "licenseNumber": "KH-AGR-1001",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 2,
+    "name": "Kandal Pork Farm",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Livestock Farmer",
+    "location": "Kandal",
+    "district": "Sample District",
+    "province": "Kandal",
+    "products": "Pork only",
+    "image": "/placeholders/red-meat.svg",
+    "story": "Sample seller profile for Kandal Pork Farm, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "9 years",
+    "licenseNumber": "KH-AGR-1002",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 3,
+    "name": "Takeo Free-Range Chicken Farm",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Poultry Farmer",
+    "location": "Takeo",
+    "district": "Sample District",
+    "province": "Takeo",
+    "products": "Khmer native chicken",
+    "image": "/placeholders/poultry.svg",
+    "story": "Sample seller profile for Takeo Free-Range Chicken Farm, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "8 years",
+    "licenseNumber": "KH-AGR-1003",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 4,
+    "name": "Prey Veng Duck Farm",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Poultry Farmer",
+    "location": "Prey Veng",
+    "district": "Sample District",
+    "province": "Prey Veng",
+    "products": "Duck only",
+    "image": "/placeholders/poultry.svg",
+    "story": "Sample seller profile for Prey Veng Duck Farm, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "7 years",
+    "licenseNumber": "KH-AGR-1004",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 7,
+    "name": "Kep Crab Market Supplier",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Coastal Fisherman / Seafood Supplier",
+    "location": "Kep",
+    "district": "Sample District",
+    "province": "Kep",
+    "products": "Blue crab",
+    "image": "/placeholders/seafood.svg",
+    "story": "Sample seller profile for Kep Crab Market Supplier, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "11 years",
+    "licenseNumber": "KH-SEA-4001",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 8,
+    "name": "Sihanoukville Seafood Co.",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Coastal Fisherman / Seafood Supplier",
+    "location": "Sihanoukville",
+    "district": "Sample District",
+    "province": "Sihanoukville",
+    "products": "Shrimp, squid and lobster",
+    "image": "/placeholders/seafood.svg",
+    "story": "Sample seller profile for Sihanoukville Seafood Co., connecting Cambodian producers with local buyers.",
+    "yearsExperience": "13 years",
+    "licenseNumber": "KH-SEA-4002",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 9,
+    "name": "Kampot Shellfish Group",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Farmer Cooperative",
+    "location": "Kampot",
+    "district": "Sample District",
+    "province": "Kampot",
+    "products": "Cockles, mussels and clams",
+    "image": "/placeholders/seafood.svg",
+    "story": "Sample seller profile for Kampot Shellfish Group, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "6 years",
+    "licenseNumber": "KH-COOP-5001",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 10,
+    "name": "Phnom Penh Meat Processing",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Local Slaughterhouse / Processor",
+    "location": "Phnom Penh",
+    "district": "Sample District",
+    "province": "Phnom Penh",
+    "products": "Licensed local meat cuts",
+    "image": "/placeholders/red-meat.svg",
+    "story": "Sample seller profile for Phnom Penh Meat Processing, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "14 years",
+    "licenseNumber": "KH-PROC-6001",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 11,
+    "name": "Koh Kong Coastal Catch",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Coastal Fisherman / Seafood Supplier",
+    "location": "Koh Kong",
+    "district": "Sample District",
+    "province": "Koh Kong",
+    "products": "Sea fish and shellfish",
+    "image": "/placeholders/seafood.svg",
+    "story": "Sample seller profile for Koh Kong Coastal Catch, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "9 years",
+    "licenseNumber": "KH-SEA-4003",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 12,
+    "name": "Battambang Local Suppliers",
+    "nameKm": "អ្នកផលិតក្នុងស្រុក",
+    "sellerType": "Importer / Wholesaler",
+    "location": "Battambang",
+    "district": "Sample District",
+    "province": "Battambang",
+    "products": "Local meat and poultry",
+    "image": "/placeholders/poultry.svg",
+    "story": "Sample seller profile for Battambang Local Suppliers, connecting Cambodian producers with local buyers.",
+    "yearsExperience": "5 years",
+    "licenseNumber": "KH-SUP-7001",
+    "verified": false,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Farm pickup"
+    ],
+    "rating": null
+  },
+  {
+    "id": 13,
+    "name": "Phnom Penh Premium Seafood Importer",
+    "nameKm": "អ្នកនាំចូលគ្រឿងសមុទ្រភ្នំពេញ",
+    "sellerType": "Importer / Wholesaler",
+    "location": "Phnom Penh",
+    "district": "Sen Sok",
+    "province": "Phnom Penh",
+    "products": "Frozen salmon fillet and steak portions",
+    "image": "/categories/seafood.jpg",
+    "story": "Sample importer profile supplying documented frozen Chilean salmon through a controlled cold chain.",
+    "yearsExperience": "Sample profile",
+    "licenseNumber": "IMP-SAMPLE-001",
+    "verified": true,
+    "deliveryOptions": [
+      "Cold-chain delivery",
+      "Warehouse pickup"
+    ],
+    "rating": null,
+    "importLicenseNumber": "IMP-SAMPLE-001",
+    "countriesOfOrigin": [
+      "Chile"
+    ],
+    "coldStorageDetails": "Frozen storage maintained at −18°C or below.",
+    "certifications": [
+      "Sample food-safety certificate",
+      "Cold-chain handling certificate"
+    ]
+  }
+]
