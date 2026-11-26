@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { HttpError, route } from "../lib/http-error.js";
 import { markPaymentPaid } from "../lib/payments.js";
+import { notifyPaymentClaimed } from "../lib/telegram.js";
 import { authenticate } from "../middleware/auth.js";
 
 const router = Router();
@@ -169,6 +170,7 @@ router.post(
         },
       }),
     ]);
+    void notifyPaymentClaimed(payment.id);
     res.json({ success: true, data: { paymentStatus: "AWAITING_VERIFICATION" } });
   }),
 );
