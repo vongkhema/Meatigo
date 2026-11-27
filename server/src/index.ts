@@ -1,3 +1,4 @@
+import membershipRouter from "./routes/membership.js";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -33,6 +34,7 @@ app.use("/api/v1/products", productsRouter);
 app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/payments", paymentsRouter);
 app.use("/api/v1/admin", adminRouter);
+app.use("/api/v1/membership", membershipRouter);
 
 const port = Number(process.env.PORT) || 4000;
 app.listen(port, () => console.log(`API running on http://localhost:${port}`));

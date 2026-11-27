@@ -1,5 +1,6 @@
 import { prisma } from "./prisma.js";
 import { HttpError } from "./http-error.js";
+import { PLANS, activateMembership, type Tier } from "./membership.js";
 
 // Marks a payment as paid and moves its order from PENDING_PAYMENT to PAID.
 // Safe to call twice: an already-paid payment is returned unchanged.
@@ -38,6 +39,12 @@ export async function markPaymentPaid(
       await tx.orderStatusHistory.create({
         data: { orderId: payment.orderId, status: "PAID", note, changedById: actorId },
       });
+    }
+    if (payment.order.deliveryArea === "membership") {
+      const [tier, period] = payment.order.deliverySlot.split(":");
+      if (tier in PLANS) {
+        await activateMembership(tx, payment.order.userId, tier as Tier, period === "year" ? "year" : "month");
+      }
     }
     return updated;
   });

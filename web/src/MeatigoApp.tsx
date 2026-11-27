@@ -17,6 +17,7 @@ import {
   type ReviewView,
 } from './marketplace-actions'
 import KhqrPayment from './KhqrPayment'
+import { myMembershipAction, subscribeMembershipAction } from './membership-actions'
 
 const meatsByLinzHeaderMeat = '/imports/meats-by-linz-header-meat.jpg'
 const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
@@ -321,6 +322,13 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
           : [],
       )
       setTier(localStorage.getItem('meatigo-tier') || '')
+      void myMembershipAction().then((r) => {
+        if (r.ok) {
+          setTier(r.data.tier || '')
+          if (r.data.tier) localStorage.setItem('meatigo-tier', r.data.tier)
+          else localStorage.removeItem('meatigo-tier')
+        }
+      })
       const storedOrders: unknown = JSON.parse(localStorage.getItem('meatigo-orders') || '[]')
       setOrders(
         Array.isArray(storedOrders)
@@ -1211,6 +1219,7 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
   const emptyForm = { fullName: '', email: '', phone: '', address: '' }
   const [annual, setAnnual] = useState(false)
   const [currentTier, setCurrentTier] = useState(tier)
+  const [payOrder, setPayOrder] = useState('')
   const [selectedPlan, setSelectedPlan] = useState<SelectedPlan | null>(null)
   const [form, setForm] = useState(emptyForm)
   const [formError, setFormError] = useState('')
@@ -1231,19 +1240,39 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
     setFormError('')
     setSuccess(false)
   }
-  const confirmMembership = (event: React.FormEvent<HTMLFormElement>) => {
+  const confirmMembership = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!selectedPlan || Object.values(form).some((value) => !value.trim())) {
+    if (!selectedPlan || Object.values(form).some((v) => !v.trim())) {
       setFormError('Please fill in all fields.')
       return
     }
-    localStorage.setItem('meatigo-tier', selectedPlan.name)
-    setCurrentTier(selectedPlan.name)
-    setTier?.(selectedPlan.name)
     setFormError('')
-    setSuccess(true)
-    window.setTimeout(closeModal, 1800)
+    const result = await subscribeMembershipAction(selectedPlan.name, selectedPlan.period)
+    if (!result.ok) {
+      setFormError(result.message)
+      return
+    }
+    setPayOrder(result.data.orderNo)
   }
+  if (payOrder)
+    return (
+      <KhqrPayment
+        orderNo={payOrder}
+        onPaid={() => {
+          void myMembershipAction().then((r) => {
+            if (r.ok && r.data.tier) {
+              setCurrentTier(r.data.tier)
+              setTier?.(r.data.tier)
+              localStorage.setItem('meatigo-tier', r.data.tier)
+            }
+          })
+          setPayOrder('')
+          setSuccess(true)
+          window.setTimeout(closeModal, 1800)
+        }}
+        onBack={() => setPayOrder('')}
+      />
+    )
   return (
     <section className="section membership">
       <div className="shell">

@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { authenticate } from "../middleware/auth.js";
+import { PLANS, getActiveMembership, type Tier } from "../lib/membership.js";
 
 const router = Router();
 router.use(authenticate);
@@ -61,6 +62,7 @@ function toApi(o: any) {
     paymentMethod: o.paymentMethod,
     subtotal: o.subtotalCents / 100,
     deliveryFee: o.deliveryFeeCents / 100,
+    discount: (o.discountCents ?? 0) / 100,
     total: o.totalCents / 100,
     createdAt: o.createdAt,
     items: o.items.map((i: any) => ({
@@ -143,11 +145,28 @@ router.post("/", async (req, res) => {
         });
       }
 
-      const deliveryFeeCents =
+      let deliveryFeeCents =
         input.deliveryArea === "central" && subtotalCents > FREE_CENTRAL_OVER_CENTS
           ? 0
           : (DELIVERY_FEE_CENTS[input.deliveryArea] ?? DEFAULT_DELIVERY_FEE_CENTS);
-      const totalCents = subtotalCents + deliveryFeeCents;
+      const member = await getActiveMembership(tx, req.user!.id);
+      let discountCents = 0;
+      if (member) {
+        const plan = PLANS[member.tier as Tier];
+        discountCents = Math.round(subtotalCents * plan.discount);
+        if (deliveryFeeCents > 0) {
+          if (plan.freeDeliveries === Infinity) {
+            deliveryFeeCents = 0;
+          } else if (member.freeDeliveriesUsed < plan.freeDeliveries) {
+            deliveryFeeCents = 0;
+            await tx.membership.update({
+              where: { userId: member.userId },
+              data: { freeDeliveriesUsed: { increment: 1 } },
+            });
+          }
+        }
+      }
+      const totalCents = subtotalCents - discountCents + deliveryFeeCents;
       const isCod = input.paymentMethod === "COD";
       const status = isCod ? "CONFIRMED" : "PENDING_PAYMENT";
 
@@ -162,6 +181,7 @@ router.post("/", async (req, res) => {
           paymentMethod: input.paymentMethod,
           subtotalCents,
           deliveryFeeCents,
+          discountCents,
           totalCents,
           items: { create: lines },
           history: {
