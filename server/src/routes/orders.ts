@@ -9,9 +9,9 @@ const router = Router();
 router.use(authenticate);
 
 // Placeholder delivery fees in cents. We will match these to your design later.
-const DELIVERY_FEE_CENTS: Record<string, number> = { central: 300, outer: 600 };
-const DEFAULT_DELIVERY_FEE_CENTS = 600;
-const FREE_CENTRAL_OVER_CENTS = 7500; // central delivery is free over $75
+const DELIVERY_FEE_CENTS: Record<string, number> = { central: 150, outer: 300 };
+const DEFAULT_DELIVERY_FEE_CENTS = 300;
+const FREE_CENTRAL_OVER_CENTS = 3000; // central delivery is free over $30
 
 class HttpError extends Error {
   status: number;

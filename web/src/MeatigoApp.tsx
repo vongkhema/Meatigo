@@ -662,13 +662,13 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                     <span>
                       {tier
                         ? `${tier} member · ${tier === 'Gold' ? 'Unlimited' : tier === 'Silver' ? '2' : '1'} free deliveries remaining`
-                        : subtotal >= 75
+                        : subtotal >= 30
                           ? 'You unlocked free Phnom Penh delivery!'
-                          : `You're ${money(75 - subtotal)} away from free delivery`}
+                          : `You're ${money(30 - subtotal)} away from free delivery`}
                     </span>
                   </div>
                   <div className="track">
-                    <i style={{ width: `${Math.min(100, subtotal / 0.75)}%` }} />
+                    <i style={{ width: `${Math.min(100, subtotal / 0.3)}%` }} />
                   </div>
                 </div>
                 <div className="cart-items">
@@ -2176,8 +2176,8 @@ function CheckoutPage({
                 }}
               >
                 <option value="">Select your delivery area</option>
-                <option value="central">Central Phnom Penh · $3 or free over $75</option>
-                <option value="outer">Outer Phnom Penh and Kandal · $6</option>
+                <option value="central">Central Phnom Penh · $1.50 or free over $30</option>
+                <option value="outer">Outer Phnom Penh and Kandal · $3</option>
               </select>
               {errors.deliveryArea && <span className="checkout-error">{errors.deliveryArea}</span>}
             </label>
