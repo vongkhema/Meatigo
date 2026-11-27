@@ -374,7 +374,7 @@ function Stat({ label, value, help }: { label: string; value: string; help: stri
   )
 }
 
-function SellerPanel({
+function SellerPanelOld({
   active,
   setActive,
   notify,
@@ -712,6 +712,8 @@ function ProductEditor({ notify }: { notify: Notify }) {
 function AdminPanel({ active, notify }: { active: string; notify: Notify }) {
   if (active === 'overview') return <AdminOverviewLive />
   if (active === 'orders') return <AdminOrdersLive notify={notify} />
+  if (active === 'sellers') return <AdminSellersLive notify={notify} />
+  if (active === 'products') return <AdminProductsLive notify={notify} />
   if (active === 'overview')
     return (
       <>
@@ -1167,6 +1169,321 @@ function AdminOrdersLive({ notify }: { notify: Notify }) {
                     )}
                   </td>
                   <td style={cell}>{new Date(o.createdAt).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
+import {
+  createSellerProductAction,
+  listCategoriesAction,
+  listSellerProductsAction,
+  updateStockAction,
+  type CategoryOption,
+  type SellerData,
+} from './seller-actions'
+
+function SellerPanel({ notify }: { active?: string; notify: Notify }) {
+  const [data, setData] = useState<SellerData | null>(null)
+  const [cats, setCats] = useState<CategoryOption[]>([])
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
+  useEffectLive(() => {
+    let live = true
+    void listSellerProductsAction().then((r) => {
+      if (!live) return
+      if (r.ok) {
+        setData(r.data)
+        setError('')
+      } else setError(r.message)
+    })
+    return () => {
+      live = false
+    }
+  }, [reload])
+  useEffectLive(() => {
+    void listCategoriesAction().then((r) => {
+      if (r.ok) setCats(r.data)
+    })
+  }, [])
+  const add = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const f = new FormData(form)
+    const r = await createSellerProductAction({
+      name: String(f.get('name') ?? '').trim(),
+      price: Number(f.get('price')),
+      stock: Number(f.get('stock')),
+      sizeLabel: String(f.get('sizeLabel') ?? '').trim() || undefined,
+      categoryId: String(f.get('categoryId') ?? ''),
+      imageUrl: String(f.get('imageUrl') ?? '').trim() || undefined,
+    })
+    if (r.ok) {
+      notify('Product sent for approval.')
+      form.reset()
+      setReload((n) => n + 1)
+    } else notify(r.message)
+  }
+  const saveStock = async (id: number, value: string) => {
+    const r = await updateStockAction(id, Number(value))
+    notify(r.ok ? 'Stock updated.' : r.message)
+  }
+  const approved = data?.farmStatus === 'APPROVED'
+  const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
+  return (
+    <>
+      {error && (
+        <Notice title="Could not load your farm" tone="warning">
+          {error}
+        </Notice>
+      )}
+      {data && !approved && (
+        <Notice title="Waiting for approval" tone="warning">
+          {data.farmName} is {String(data.farmStatus).toLowerCase()}. You can add products once an
+          administrator approves your farm.
+        </Notice>
+      )}
+      <section className="ws-panel">
+        <div className="ws-panel-head">
+          <div>
+            <h2>{data?.farmName ?? 'My farm'}</h2>
+            <p>New products appear in the shop after an administrator approves them.</p>
+          </div>
+        </div>
+        {approved && (
+          <form className="ws-form" onSubmit={(event) => void add(event)}>
+            <label>
+              Product name
+              <input name="name" required minLength={2} placeholder="Example: Kampot Pork Belly" />
+            </label>
+            <label>
+              Price (USD)
+              <input name="price" type="number" min="0.01" step="0.01" required />
+            </label>
+            <label>
+              Stock
+              <input name="stock" type="number" min="0" step="1" required />
+            </label>
+            <label>
+              Pack size
+              <input name="sizeLabel" placeholder="About 1 kg" />
+            </label>
+            <label>
+              Category
+              <select name="categoryId" required defaultValue="">
+                <option value="">Choose a category</option>
+                {cats.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Photo link (optional)
+              <input name="imageUrl" type="url" placeholder="https://..." />
+            </label>
+            <button className="primary" type="submit">
+              Submit for approval
+            </button>
+          </form>
+        )}
+      </section>
+      <section className="ws-panel">
+        <h2>My products</h2>
+        {data && data.products.length === 0 && (
+          <EmptyState title="No products yet" text="Add your first product once your farm is approved." />
+        )}
+        {data && data.products.length > 0 && (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+              <thead>
+                <tr>
+                  <th style={cell}>Product</th>
+                  <th style={cell}>Category</th>
+                  <th style={cell}>Price</th>
+                  <th style={cell}>Stock</th>
+                  <th style={cell}>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.products.map((p) => (
+                  <tr key={p.id}>
+                    <td style={cell}>{p.name}</td>
+                    <td style={cell}>{p.category}</td>
+                    <td style={cell}>${p.price.toFixed(2)}</td>
+                    <td style={cell}>
+                      <input
+                        type="number"
+                        min="0"
+                        defaultValue={p.stock}
+                        style={{ width: 80 }}
+                        onBlur={(event) => void saveStock(p.id, event.target.value)}
+                      />
+                    </td>
+                    <td style={cell}>{p.live ? 'In the shop' : 'Waiting for approval'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  )
+}
+
+import {
+  listAdminSellersAction,
+  listPendingProductsAction,
+  reviewProductAction,
+  setSellerStatusAction,
+  type AdminSeller,
+  type PendingProduct,
+} from './admin-actions'
+
+function AdminSellersLive({ notify }: { notify: Notify }) {
+  const [rows, setRows] = useState<AdminSeller[] | null>(null)
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
+  useEffectLive(() => {
+    let live = true
+    void listAdminSellersAction().then((r) => {
+      if (!live) return
+      if (r.ok) {
+        setRows(r.data)
+        setError('')
+      } else setError(r.message)
+    })
+    return () => {
+      live = false
+    }
+  }, [reload])
+  const set = async (id: string, status: string) => {
+    const r = await setSellerStatusAction(id, status)
+    notify(r.ok ? 'Seller is now ' + status.toLowerCase() : r.message)
+    if (r.ok) setReload((n) => n + 1)
+  }
+  const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Seller applications</h2>
+          <p>Approve farms before they can add products.</p>
+        </div>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {rows && rows.length === 0 && (
+        <EmptyState title="No seller applications" text="Farm sign-ups appear here." />
+      )}
+      {rows && rows.length > 0 && (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+            <thead>
+              <tr>
+                <th style={cell}>Farm</th>
+                <th style={cell}>Owner</th>
+                <th style={cell}>Products</th>
+                <th style={cell}>Status</th>
+                <th style={cell}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((f) => (
+                <tr key={f.id}>
+                  <td style={cell}>{f.name}</td>
+                  <td style={cell}>
+                    {f.ownerName}
+                    <br />
+                    <small>{f.ownerEmail}</small>
+                  </td>
+                  <td style={cell}>{f.products}</td>
+                  <td style={cell}>{f.status}</td>
+                  <td style={cell}>
+                    <button className="primary" onClick={() => void set(f.id, 'APPROVED')}>
+                      Approve
+                    </button>{' '}
+                    <button onClick={() => void set(f.id, 'REJECTED')}>Reject</button>{' '}
+                    <button onClick={() => void set(f.id, 'SUSPENDED')}>Suspend</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function AdminProductsLive({ notify }: { notify: Notify }) {
+  const [rows, setRows] = useState<PendingProduct[] | null>(null)
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
+  useEffectLive(() => {
+    let live = true
+    void listPendingProductsAction().then((r) => {
+      if (!live) return
+      if (r.ok) {
+        setRows(r.data)
+        setError('')
+      } else setError(r.message)
+    })
+    return () => {
+      live = false
+    }
+  }, [reload])
+  const review = async (id: number, approve: boolean) => {
+    const r = await reviewProductAction(id, approve)
+    notify(r.ok ? (approve ? 'Product approved.' : 'Product removed.') : r.message)
+    if (r.ok) setReload((n) => n + 1)
+  }
+  const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Product review</h2>
+          <p>Approved products appear in the shop right away.</p>
+        </div>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {rows && rows.length === 0 && (
+        <EmptyState title="No products awaiting review" text="New farm products appear here." />
+      )}
+      {rows && rows.length > 0 && (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+            <thead>
+              <tr>
+                <th style={cell}>Product</th>
+                <th style={cell}>Farm</th>
+                <th style={cell}>Category</th>
+                <th style={cell}>Price</th>
+                <th style={cell}>Stock</th>
+                <th style={cell}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((p) => (
+                <tr key={p.id}>
+                  <td style={cell}>{p.name}</td>
+                  <td style={cell}>{p.farm}</td>
+                  <td style={cell}>{p.category}</td>
+                  <td style={cell}>${p.price.toFixed(2)}</td>
+                  <td style={cell}>{p.stock}</td>
+                  <td style={cell}>
+                    <button className="primary" onClick={() => void review(p.id, true)}>
+                      Approve
+                    </button>{' '}
+                    <button onClick={() => void review(p.id, false)}>Reject</button>
+                  </td>
                 </tr>
               ))}
             </tbody>

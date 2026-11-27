@@ -5,7 +5,7 @@ export type AuthActionResult =
   | { ok: true; user: AppUserView }
   | { ok: false; message: string }
 
-type ApiUser = { id: string; name: string; email: string; role: 'CUSTOMER' | 'STAFF' | 'ADMIN' }
+type ApiUser = { id: string; name: string; email: string; role: 'CUSTOMER' | 'STAFF' | 'ADMIN' | 'SELLER'; sellerStatus?: string }
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -13,8 +13,8 @@ const toUserView = (user: ApiUser): AppUserView => ({
   id: user.id,
   fullName: user.name,
   email: user.email,
-  accountType: user.role === 'ADMIN' ? 'admin' : 'customer',
-  sellerStatus: 'not-applicable',
+  accountType: user.role === 'ADMIN' ? 'admin' : user.role === 'SELLER' ? 'seller' : 'customer',
+  sellerStatus: (user.sellerStatus as AppUserView['sellerStatus']) ?? 'not-applicable',
 })
 
 const clean = (formData: FormData, field: string) => String(formData.get(field) ?? '').trim()
@@ -31,13 +31,13 @@ export async function createAccountAction(formData: FormData): Promise<AuthActio
   if (fullName.length < 2) return { ok: false, message: 'Enter your full name.' }
   if (!emailPattern.test(email)) return { ok: false, message: 'Enter a valid email address.' }
   if (password.length < 8) return { ok: false, message: 'Password must be at least 8 characters.' }
-  if (wantsSeller) return { ok: false, message: 'Seller accounts are not available yet.' }
 
   try {
     const data = await api<{ token: string; user: ApiUser }>('post', '/auth/register', {
       name: fullName,
       email,
       password,
+      seller: wantsSeller,
     })
     setToken(data.token)
     return { ok: true, user: toUserView(data.user) }

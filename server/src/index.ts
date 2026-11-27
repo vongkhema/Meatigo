@@ -1,3 +1,4 @@
+import sellerRouter from "./routes/seller.js";
 import adminDashboardRouter from "./routes/admin-dashboard.js";
 import membershipRouter from "./routes/membership.js";
 import "dotenv/config";
@@ -36,6 +37,7 @@ app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/payments", paymentsRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/membership", membershipRouter);
+app.use("/api/v1/seller", sellerRouter);
 app.use("/api/v1/admin", adminDashboardRouter);
 
 const port = Number(process.env.PORT) || 4000;

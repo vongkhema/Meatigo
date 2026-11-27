@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction } from "express";
 
-type Role = "CUSTOMER" | "STAFF" | "ADMIN";
+type Role = "CUSTOMER" | "STAFF" | "ADMIN" | "SELLER";
 
 declare global {
   namespace Express {

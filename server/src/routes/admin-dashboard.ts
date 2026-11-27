@@ -103,4 +103,55 @@ router.post("/orders/:orderNo/status", async (req, res) => {
   res.json({ success: true, data: { orderNo: order.orderNo, status: next } });
 });
 
+router.get("/sellers", async (_req, res) => {
+  const farms = await prisma.farm.findMany({
+    where: { ownerId: { not: null } },
+    include: { owner: { select: { name: true, email: true } }, _count: { select: { products: true } } },
+    orderBy: { name: "asc" },
+  });
+  res.json({
+    success: true,
+    data: farms.map((f) => ({
+      id: f.id,
+      name: f.name,
+      status: f.status,
+      ownerName: f.owner?.name ?? "",
+      ownerEmail: f.owner?.email ?? "",
+      products: f._count.products,
+    })),
+  });
+});
+
+router.post("/sellers/:id/status", async (req, res) => {
+  const parsed = z.object({ status: z.enum(["PENDING", "APPROVED", "REJECTED", "SUSPENDED"]) }).safeParse(req.body);
+  if (!parsed.success) return res.status(422).json({ success: false, error: { code: "VALIDATION_ERROR", message: "Choose a valid status" } });
+  const done = await prisma.farm.updateMany({ where: { id: String(req.params.id) }, data: { status: parsed.data.status } });
+  if (!done.count) return res.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Farm not found" } });
+  res.json({ success: true, data: { status: parsed.data.status } });
+});
+
+router.get("/pending-products", async (_req, res) => {
+  const items = await prisma.product.findMany({
+    where: { isActive: false },
+    include: { farm: true, category: true },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+  res.json({
+    success: true,
+    data: items.map((p) => ({ id: p.id, name: p.name, price: p.priceCents / 100, stock: p.stockQty, farm: p.farm.name, category: p.category.name })),
+  });
+});
+
+router.post("/products/:id/approve", async (req, res) => {
+  const done = await prisma.product.updateMany({ where: { id: Number(req.params.id) }, data: { isActive: true } });
+  if (!done.count) return res.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Product not found" } });
+  res.json({ success: true, data: { id: Number(req.params.id) } });
+});
+
+router.post("/products/:id/reject", async (req, res) => {
+  await prisma.product.deleteMany({ where: { id: Number(req.params.id), isActive: false } });
+  res.json({ success: true, data: { id: Number(req.params.id) } });
+});
+
 export default router;

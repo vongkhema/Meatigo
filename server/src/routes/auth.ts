@@ -12,6 +12,8 @@ const registerSchema = z.object({
   email: z.string().email(),
   phone: z.string().optional(),
   password: z.string().min(8),
+  seller: z.boolean().optional(),
+  farmName: z.string().trim().min(2).max(60).optional(),
 });
 
 const loginSchema = z.object({
@@ -26,8 +28,8 @@ function signToken(user: { id: string; role: string }) {
   });
 }
 
-function publicUser(u: { id: string; name: string; email: string; role: string }) {
-  return { id: u.id, name: u.name, email: u.email, role: u.role };
+function publicUser(u: { id: string; name: string; email: string; role: string }, farm?: { status: string } | null) {
+  return { id: u.id, name: u.name, email: u.email, role: u.role, sellerStatus: farm ? farm.status.toLowerCase() : undefined };
 }
 
 router.post("/register", async (req, res) => {
@@ -54,13 +56,24 @@ router.post("/register", async (req, res) => {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
+  const farmName = parsed.data.farmName || `${name} Farm`;
+  const taken = await prisma.farm.findUnique({ where: { name: farmName } });
+  const farmData = {
+    name: taken ? `${farmName} ${Math.floor(100 + Math.random() * 900)}` : farmName,
+    status: "PENDING" as const,
+    sellerType: "Farm",
+  };
   const user = await prisma.user.create({
-    data: { name, email, phone, passwordHash },
+    data: {
+      name, email, phone, passwordHash,
+      ...(parsed.data.seller ? { role: "SELLER" as const, farm: { create: farmData } } : {}),
+    },
+    include: { farm: true },
   });
 
   res.status(201).json({
     success: true,
-    data: { token: signToken(user), user: publicUser(user) },
+    data: { token: signToken(user), user: publicUser(user, user.farm) },
   });
 });
 
@@ -74,6 +87,7 @@ router.post("/login", async (req, res) => {
 
   const user = await prisma.user.findUnique({
     where: { email: parsed.data.email.toLowerCase() },
+    include: { farm: true },
   });
   if (!user || !user.isActive) return res.status(401).json(invalid);
 
@@ -82,19 +96,19 @@ router.post("/login", async (req, res) => {
 
   res.json({
     success: true,
-    data: { token: signToken(user), user: publicUser(user) },
+    data: { token: signToken(user), user: publicUser(user, user.farm) },
   });
 });
 
 router.get("/me", authenticate, async (req, res) => {
-  const user = await prisma.user.findUnique({ where: { id: req.user!.id } });
+  const user = await prisma.user.findUnique({ where: { id: req.user!.id }, include: { farm: true } });
   if (!user) {
     return res.status(401).json({
       success: false,
       error: { code: "UNAUTHORIZED", message: "Please log in" },
     });
   }
-  res.json({ success: true, data: { user: publicUser(user) } });
+  res.json({ success: true, data: { user: publicUser(user, user.farm) } });
 });
 
 export default router;

@@ -102,3 +102,51 @@ export async function updateOrderStatusAction(
     return fail(error, 'We could not update the order.')
   }
 }
+
+export type AdminSeller = {
+  id: string
+  name: string
+  status: string
+  ownerName: string
+  ownerEmail: string
+  products: number
+}
+export type PendingProduct = {
+  id: number
+  name: string
+  price: number
+  stock: number
+  farm: string
+  category: string
+}
+
+export async function listAdminSellersAction(): Promise<Result<AdminSeller[]>> {
+  try {
+    return { ok: true, data: await api<AdminSeller[]>('get', '/admin/sellers') }
+  } catch (e) {
+    return fail(e, 'We could not load sellers.')
+  }
+}
+export async function setSellerStatusAction(id: string, status: string): Promise<Result<null>> {
+  try {
+    await api('post', `/admin/sellers/${encodeURIComponent(id)}/status`, { status })
+    return { ok: true, data: null }
+  } catch (e) {
+    return fail(e, 'We could not update the seller.')
+  }
+}
+export async function listPendingProductsAction(): Promise<Result<PendingProduct[]>> {
+  try {
+    return { ok: true, data: await api<PendingProduct[]>('get', '/admin/pending-products') }
+  } catch (e) {
+    return fail(e, 'We could not load products.')
+  }
+}
+export async function reviewProductAction(id: number, approve: boolean): Promise<Result<null>> {
+  try {
+    await api('post', `/admin/products/${id}/${approve ? 'approve' : 'reject'}`)
+    return { ok: true, data: null }
+  } catch (e) {
+    return fail(e, 'We could not update the product.')
+  }
+}
