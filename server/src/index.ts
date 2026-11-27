@@ -1,3 +1,4 @@
+import adminDashboardRouter from "./routes/admin-dashboard.js";
 import membershipRouter from "./routes/membership.js";
 import "dotenv/config";
 import express from "express";
@@ -35,6 +36,7 @@ app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/payments", paymentsRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/membership", membershipRouter);
+app.use("/api/v1/admin", adminDashboardRouter);
 
 const port = Number(process.env.PORT) || 4000;
 app.listen(port, () => console.log(`API running on http://localhost:${port}`));

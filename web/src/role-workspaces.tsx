@@ -710,6 +710,8 @@ function ProductEditor({ notify }: { notify: Notify }) {
 }
 
 function AdminPanel({ active, notify }: { active: string; notify: Notify }) {
+  if (active === 'overview') return <AdminOverviewLive />
+  if (active === 'orders') return <AdminOrdersLive notify={notify} />
   if (active === 'overview')
     return (
       <>
@@ -1016,5 +1018,161 @@ function OrderFlow() {
         </div>
       ))}
     </div>
+  )
+}
+
+import { useEffect as useEffectLive } from 'react'
+import {
+  getAdminStatsAction,
+  listAdminOrdersAction,
+  updateOrderStatusAction,
+  type AdminOrder,
+  type AdminStats,
+} from './admin-actions'
+
+const LIVE_STATUS_OPTIONS = [
+  'CONFIRMED',
+  'PREPARING',
+  'READY',
+  'OUT_FOR_DELIVERY',
+  'DELIVERED',
+  'CANCELLED',
+]
+
+function AdminOverviewLive() {
+  const [stats, setStats] = useState<AdminStats | null>(null)
+  const [error, setError] = useState('')
+  useEffectLive(() => {
+    void getAdminStatsAction().then((r) => {
+      if (r.ok) setStats(r.data)
+      else setError(r.message)
+    })
+  }, [])
+  const num = (n?: number) => (stats ? String(n ?? 0) : '…')
+  const usd = (n?: number) => (stats ? '$' + (n ?? 0).toFixed(2) : '…')
+  return (
+    <>
+      {error && (
+        <Notice title="Could not load the dashboard" tone="warning">
+          {error}
+        </Notice>
+      )}
+      <div className="ws-stats">
+        <Stat label="CUSTOMERS" value={num(stats?.customers)} help="Registered accounts" />
+        <Stat label="ORDERS" value={num(stats?.orders)} help="All shop orders" />
+        <Stat label="PRODUCTS" value={num(stats?.products)} help="Active in the catalog" />
+        <Stat label="MEMBERS" value={num(stats?.members)} help="Active memberships" />
+      </div>
+      <div className="ws-stats">
+        <Stat label="SALES REVENUE" value={usd(stats?.salesRevenue)} help="Paid shop orders" />
+        <Stat label="MEMBERSHIP REVENUE" value={usd(stats?.membershipRevenue)} help="Paid plans" />
+        <Stat label="OPEN ORDERS" value={num(stats?.openOrders)} help="Paid, not yet delivered" />
+        <Stat label="NEEDS CHECKING" value={num(stats?.paymentsToCheck)} help="Payments waiting for you" />
+      </div>
+    </>
+  )
+}
+
+function AdminOrdersLive({ notify }: { notify: Notify }) {
+  const [orders, setOrders] = useState<AdminOrder[] | null>(null)
+  const [filter, setFilter] = useState('')
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
+  useEffectLive(() => {
+    let live = true
+    void listAdminOrdersAction(filter).then((r) => {
+      if (!live) return
+      if (r.ok) {
+        setOrders(r.data)
+        setError('')
+      } else setError(r.message)
+    })
+    return () => {
+      live = false
+    }
+  }, [filter, reload])
+  const label = (s: string) => s.replace(/_/g, ' ')
+  const change = async (orderNo: string, status: string) => {
+    const r = await updateOrderStatusAction(orderNo, status)
+    if (r.ok) {
+      notify(orderNo + ' is now ' + label(status))
+      setReload((n) => n + 1)
+    } else notify(r.message)
+  }
+  const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>All orders</h2>
+          <p>Update each order as it moves to your customer.</p>
+        </div>
+        <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+          <option value="">All statuses</option>
+          <option value="PENDING_PAYMENT">PENDING PAYMENT</option>
+          <option value="PAID">PAID</option>
+          {LIVE_STATUS_OPTIONS.map((s) => (
+            <option key={s} value={s}>
+              {label(s)}
+            </option>
+          ))}
+        </select>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {orders && orders.length === 0 && (
+        <EmptyState title="No orders yet" text="Orders appear here as customers check out." />
+      )}
+      {orders && orders.length > 0 && (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+            <thead>
+              <tr>
+                <th style={cell}>Order</th>
+                <th style={cell}>Customer</th>
+                <th style={cell}>Area</th>
+                <th style={cell}>Total</th>
+                <th style={cell}>Status</th>
+                <th style={cell}>Placed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((o) => (
+                <tr key={o.orderNo}>
+                  <td style={cell}>{o.orderNo}</td>
+                  <td style={cell}>
+                    {o.customerName}
+                    <br />
+                    <small>{o.customerEmail}</small>
+                  </td>
+                  <td style={cell}>{o.area}</td>
+                  <td style={cell}>
+                    ${o.total.toFixed(2)}
+                    {o.discount > 0 && <small> (member discount ${o.discount.toFixed(2)})</small>}
+                  </td>
+                  <td style={cell}>
+                    {['PENDING_PAYMENT', 'DELIVERED', 'CANCELLED'].includes(o.status) ? (
+                      label(o.status)
+                    ) : (
+                      <select
+                        value={o.status}
+                        onChange={(event) => void change(o.orderNo, event.target.value)}
+                      >
+                        {o.status === 'PAID' && <option value="PAID">PAID</option>}
+                        {LIVE_STATUS_OPTIONS.map((s) => (
+                          <option key={s} value={s}>
+                            {label(s)}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </td>
+                  <td style={cell}>{new Date(o.createdAt).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   )
 }

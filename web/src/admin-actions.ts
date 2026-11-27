@@ -48,3 +48,57 @@ export async function rejectPaymentAction(id: string, reason?: string): Promise<
     return fail(error, 'We could not reject the payment.')
   }
 }
+
+export type AdminStats = {
+  customers: number
+  orders: number
+  products: number
+  members: number
+  salesRevenue: number
+  membershipRevenue: number
+  paymentsToCheck: number
+  openOrders: number
+}
+
+export type AdminOrder = {
+  orderNo: string
+  status: string
+  customerName: string
+  customerEmail: string
+  area: string
+  total: number
+  discount: number
+  items: number
+  createdAt: string
+}
+
+export async function getAdminStatsAction(): Promise<Result<AdminStats>> {
+  try {
+    const data = await api<AdminStats>('get', '/admin/stats')
+    return { ok: true, data }
+  } catch (error) {
+    return fail(error, 'We could not load the dashboard.')
+  }
+}
+
+export async function listAdminOrdersAction(status: string): Promise<Result<AdminOrder[]>> {
+  try {
+    const query = status ? `?status=${encodeURIComponent(status)}` : ''
+    const data = await api<AdminOrder[]>('get', `/admin/orders${query}`)
+    return { ok: true, data }
+  } catch (error) {
+    return fail(error, 'We could not load orders.')
+  }
+}
+
+export async function updateOrderStatusAction(
+  orderNo: string,
+  status: string,
+): Promise<Result<null>> {
+  try {
+    await api('post', `/admin/orders/${encodeURIComponent(orderNo)}/status`, { status })
+    return { ok: true, data: null }
+  } catch (error) {
+    return fail(error, 'We could not update the order.')
+  }
+}
