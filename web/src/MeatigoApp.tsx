@@ -2797,8 +2797,6 @@ function MarketplacePage({
 }
 
 function Footer() {
-  const [email, setEmail] = useState('')
-  const [subscribed, setSubscribed] = useState(false)
   return (
     <footer>
       <div className="shell footer-grid">
@@ -2810,11 +2808,6 @@ function Footer() {
             Fresh from the farm. Straight to your door. Cambodia’s traceable marketplace for local
             meat and seafood.
           </p>
-          <div className="socials">
-            <i>f</i>
-            <i>in</i>
-            <i>ig</i>
-          </div>
         </div>
         <div>
           <h3>Quick Links</h3>
@@ -2825,50 +2818,8 @@ function Footer() {
           <button onClick={() => go('seller')}>Become a Seller</button>
         </div>
         <div>
-          <h3>Head Office</h3>
-          <p>
-            Street 240, Daun Penh
-            <br />
-            Phnom Penh, Cambodia
-            <br />
-            +855 23 555 0142
-            <br />
-            hello@meatigo.kh
-          </p>
-          <h3 className="hours-title">Operation Hours</h3>
-          <p>
-            Mon to Fri: 8:00am to 5:00pm
-            <br />
-            Sat: 8:00am to 12:00pm
-          </p>
-        </div>
-        <div className="newsletter">
-          <h3>Keep in Touch</h3>
-          <p>Fresh drops, farm stories and member-only offers.</p>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (!email.trim()) return
-              setSubscribed(true)
-              setEmail('')
-            }}
-          >
-            <input
-              required
-              type="email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value)
-                setSubscribed(false)
-              }}
-              placeholder="Your email address"
-              aria-label="Email address"
-            />
-            <button type="submit" aria-label="Subscribe">
-              <Icon name="arrow" />
-            </button>
-          </form>
-          {subscribed && <small className="newsletter-success">You’re on the list.</small>}
+          <h3>Payment</h3>
+          <p>We accept ABA Pay (KHQR).</p>
           <div className="pay-logos">
             <b>ABA</b>
           </div>
