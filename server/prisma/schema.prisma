@@ -11,6 +11,7 @@ enum Role {
   CUSTOMER
   STAFF
   ADMIN
+  SELLER
 }
 
 enum OrderStatus {
@@ -51,6 +52,7 @@ model User {
   isActive     Boolean  @default(true)
   orders       Order[]
   membership   Membership?
+  farm         Farm?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -70,6 +72,9 @@ model Farm {
   province   String    @default("")
   sellerType String    @default("")
   products   Product[]
+  ownerId    String?   @unique
+  owner      User?     @relation(fields: [ownerId], references: [id])
+  status     FarmStatus @default(APPROVED)
 }
 
 model Product {
@@ -182,4 +187,11 @@ model Membership {
   freeDeliveriesUsed Int            @default(0)
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
+}
+
+enum FarmStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
 }
