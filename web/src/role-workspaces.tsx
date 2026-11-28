@@ -1248,6 +1248,12 @@ function SellerPanel({ notify }: { active?: string; notify: Notify }) {
           administrator approves your farm.
         </Notice>
       )}
+      <div className="ws-stats">
+        <Stat label="PRODUCTS" value={String(data?.products.length ?? 0)} help="Added by your farm" />
+        <Stat label="IN THE SHOP" value={String(data?.products.filter((p) => p.live).length ?? 0)} help="Approved and visible" />
+        <Stat label="WAITING" value={String(data?.products.filter((p) => !p.live).length ?? 0)} help="Waiting for approval" />
+        <Stat label="FARM STATUS" value={data?.farmStatus ? data.farmStatus.charAt(0) + data.farmStatus.slice(1).toLowerCase() : '…'} help="Set by an administrator" />
+      </div>
       <section className="ws-panel">
         <div className="ws-panel-head">
           <div>
@@ -1256,7 +1262,11 @@ function SellerPanel({ notify }: { active?: string; notify: Notify }) {
           </div>
         </div>
         {approved && (
-          <form className="ws-form" onSubmit={(event) => void add(event)}>
+          <form
+            className="ws-form"
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, alignItems: 'end' }}
+            onSubmit={(event) => void add(event)}
+          >
             <label>
               Product name
               <input name="name" required minLength={2} placeholder="Example: Kampot Pork Belly" />
@@ -1288,7 +1298,7 @@ function SellerPanel({ notify }: { active?: string; notify: Notify }) {
               Photo link (optional)
               <input name="imageUrl" type="url" placeholder="https://..." />
             </label>
-            <button className="primary" type="submit">
+            <button className="primary" type="submit" style={{ gridColumn: '1 / -1' }}>
               Submit for approval
             </button>
           </form>
@@ -1326,7 +1336,7 @@ function SellerPanel({ notify }: { active?: string; notify: Notify }) {
                         onBlur={(event) => void saveStock(p.id, event.target.value)}
                       />
                     </td>
-                    <td style={cell}>{p.live ? 'In the shop' : 'Waiting for approval'}</td>
+                    <td style={cell}><Badge>{p.live ? 'In the shop' : 'Waiting for approval'}</Badge></td>
                   </tr>
                 ))}
               </tbody>
