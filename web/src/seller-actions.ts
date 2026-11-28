@@ -55,3 +55,21 @@ export async function updateStockAction(id: number, stock: number): Promise<Resu
     return fail(e, 'We could not update the stock.')
   }
 }
+
+export type SellerOrderLine = {
+  orderNo: string
+  status: string
+  name: string
+  qty: number
+  total: number
+  createdAt: string
+}
+export type SellerOrders = { lines: SellerOrderLine[]; sales: number }
+
+export async function listSellerOrdersAction(): Promise<Result<SellerOrders>> {
+  try {
+    return { ok: true, data: await api<SellerOrders>('get', '/seller/orders') }
+  } catch (e) {
+    return fail(e, 'We could not load your orders.')
+  }
+}

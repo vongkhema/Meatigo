@@ -1188,7 +1188,7 @@ import {
   type SellerData,
 } from './seller-actions'
 
-function SellerPanel({ notify }: { active?: string; notify: Notify }) {
+function SellerPanel({ active = 'overview', notify }: { active?: string; notify: Notify }) {
   const [data, setData] = useState<SellerData | null>(null)
   const [cats, setCats] = useState<CategoryOption[]>([])
   const [error, setError] = useState('')
@@ -1234,6 +1234,7 @@ function SellerPanel({ notify }: { active?: string; notify: Notify }) {
     notify(r.ok ? 'Stock updated.' : r.message)
   }
   const approved = data?.farmStatus === 'APPROVED'
+  if (active === 'orders' || active === 'sales') return <SellerOrdersLive mode={active} />
   const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
   return (
     <>
@@ -1248,13 +1249,13 @@ function SellerPanel({ notify }: { active?: string; notify: Notify }) {
           administrator approves your farm.
         </Notice>
       )}
-      <div className="ws-stats">
+      <div className="ws-stats" style={active === 'overview' ? undefined : { display: 'none' }}>
         <Stat label="PRODUCTS" value={String(data?.products.length ?? 0)} help="Added by your farm" />
         <Stat label="IN THE SHOP" value={String(data?.products.filter((p) => p.live).length ?? 0)} help="Approved and visible" />
         <Stat label="WAITING" value={String(data?.products.filter((p) => !p.live).length ?? 0)} help="Waiting for approval" />
         <Stat label="FARM STATUS" value={data?.farmStatus ? data.farmStatus.charAt(0) + data.farmStatus.slice(1).toLowerCase() : '…'} help="Set by an administrator" />
       </div>
-      <section className="ws-panel">
+      <section className="ws-panel" style={active === 'editor' ? undefined : { display: 'none' }}>
         <div className="ws-panel-head">
           <div>
             <h2>{data?.farmName ?? 'My farm'}</h2>
@@ -1304,7 +1305,23 @@ function SellerPanel({ notify }: { active?: string; notify: Notify }) {
           </form>
         )}
       </section>
-      <section className="ws-panel">
+      {active === 'profile' && (
+        <section className="ws-panel">
+          <h2>Farm profile</h2>
+          <p>
+            Farm name: <strong>{data?.farmName ?? '…'}</strong>
+          </p>
+          <p>
+            Status:{' '}
+            <Badge>{data?.farmStatus ? data.farmStatus.charAt(0) + data.farmStatus.slice(1).toLowerCase() : '…'}</Badge>
+          </p>
+          <p>Only an administrator can change a farm's approval status.</p>
+        </section>
+      )}
+      <section
+        className="ws-panel"
+        style={active === 'products' || active === 'overview' ? undefined : { display: 'none' }}
+      >
         <h2>My products</h2>
         {data && data.products.length === 0 && (
           <EmptyState title="No products yet" text="Add your first product once your farm is approved." />
@@ -1501,5 +1518,65 @@ function AdminProductsLive({ notify }: { notify: Notify }) {
         </div>
       )}
     </section>
+  )
+}
+
+import { listSellerOrdersAction, type SellerOrders } from './seller-actions'
+
+function SellerOrdersLive({ mode }: { mode: 'orders' | 'sales' }) {
+  const [data, setData] = useState<SellerOrders | null>(null)
+  const [error, setError] = useState('')
+  useEffectLive(() => {
+    void listSellerOrdersAction().then((r) => {
+      if (r.ok) setData(r.data)
+      else setError(r.message)
+    })
+  }, [])
+  const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
+  const sold = (data?.lines ?? []).filter((l) => l.status !== 'CANCELLED')
+  return (
+    <>
+      {error && <p role="alert">{error}</p>}
+      {mode === 'sales' && (
+        <div className="ws-stats">
+          <Stat label="TOTAL SALES" value={data ? '$' + data.sales.toFixed(2) : '…'} help="Paid orders, not cancelled" />
+          <Stat label="ITEMS SOLD" value={String(sold.reduce((n, l) => n + l.qty, 0))} help="Units across orders" />
+          <Stat label="ORDERS" value={String(new Set(sold.map((l) => l.orderNo)).size)} help="Orders with your products" />
+        </div>
+      )}
+      <section className="ws-panel">
+        {data && data.lines.length === 0 && (
+          <EmptyState title="No orders yet" text="Orders with your products appear here after customers pay." />
+        )}
+        {data && data.lines.length > 0 && (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+              <thead>
+                <tr>
+                  <th style={cell}>Order</th>
+                  <th style={cell}>Product</th>
+                  <th style={cell}>Qty</th>
+                  <th style={cell}>Total</th>
+                  <th style={cell}>Status</th>
+                  <th style={cell}>Placed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.lines.map((l, i) => (
+                  <tr key={l.orderNo + i}>
+                    <td style={cell}>{l.orderNo}</td>
+                    <td style={cell}>{l.name}</td>
+                    <td style={cell}>{l.qty}</td>
+                    <td style={cell}>${l.total.toFixed(2)}</td>
+                    <td style={cell}>{l.status.replace(/_/g, ' ')}</td>
+                    <td style={cell}>{new Date(l.createdAt).toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
   )
 }

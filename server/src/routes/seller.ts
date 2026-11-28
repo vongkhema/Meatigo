@@ -89,4 +89,26 @@ router.post("/products/:id/stock", async (req, res) => {
   res.json({ success: true, data: { id, stock: stock.data } });
 });
 
+router.get("/orders", async (req, res) => {
+  const farm = await myFarm(req.user!.id);
+  if (!farm) return res.json({ success: true, data: { lines: [], sales: 0 } });
+  const items = await prisma.orderItem.findMany({
+    where: { product: { farmId: farm.id }, order: { status: { not: "PENDING_PAYMENT" } } },
+    include: { order: true },
+    orderBy: { order: { createdAt: "desc" } },
+    take: 100,
+  });
+  const lines = items.map((i) => ({
+    orderNo: i.order.orderNo,
+    status: i.order.status,
+    name: i.nameSnapshot,
+    qty: i.qty,
+    total: (i.unitPriceCents * i.qty) / 100,
+    createdAt: i.order.createdAt,
+  }));
+  const sales =
+    items.filter((i) => i.order.status !== "CANCELLED").reduce((n, i) => n + i.unitPriceCents * i.qty, 0) / 100;
+  res.json({ success: true, data: { lines, sales } });
+});
+
 export default router;
