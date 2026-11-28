@@ -1399,7 +1399,7 @@ function TrustStrip() {
   const items = [
     ['truck', 'Cold-Chain Delivery', 'Freshness protected'],
     ['tag', 'Traceable Sources', 'Farm to door records'],
-    ['clock', 'ABA Pay & Wing', 'Secure local payment'],
+    ['clock', 'ABA Pay (KHQR)', 'Secure local payment'],
     ['headset', 'Customer Support', 'English help'],
   ]
   return (
@@ -2243,7 +2243,7 @@ function CheckoutPage({
             <small>Delivery is calculated from your selected area.</small>
           </div>
           <div className="pay-logos checkout-payments">
-            {(['ABA', 'WING', 'COD'] as const).map((method) => (
+            {(['KHQR'] as const).map((method) => (
               <button
                 type="button"
                 className={paymentMethod === method ? 'active' : ''}
@@ -2251,7 +2251,7 @@ function CheckoutPage({
                 onClick={() => choosePayment(method)}
                 key={method}
               >
-                {method}
+                ABA Pay (KHQR)
               </button>
             ))}
           </div>
@@ -2871,7 +2871,6 @@ function Footer() {
           {subscribed && <small className="newsletter-success">You’re on the list.</small>}
           <div className="pay-logos">
             <b>ABA</b>
-            <b>WING</b>
           </div>
         </div>
       </div>
