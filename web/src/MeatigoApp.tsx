@@ -287,7 +287,6 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
   const [drawer, setDrawer] = useState(false)
   const [mobile, setMobile] = useState(false)
   const [search, setSearch] = useState('')
-  const [lang, setLang] = useState<'EN' | 'ខ្មែរ'>('EN')
   const [tier, setTier] = useState('')
   const [orders, setOrders] = useState<SimulatedOrder[]>([])
   const [storageReady, setStorageReady] = useState(false)
@@ -478,14 +477,6 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
               )}
             </div>
             <div className="header-actions">
-              <button
-                className="lang-toggle"
-                onClick={() => setLang(lang === 'EN' ? 'ខ្មែរ' : 'EN')}
-                aria-label={`Change language. Current language: ${lang}`}
-              >
-                <span>{lang}</span>
-                <Icon name="chevron" size={14} />
-              </button>
               <button
                 className="account-btn"
                 onClick={() => go(currentUser ? currentUser.accountType : 'login')}
@@ -1409,7 +1400,7 @@ function TrustStrip() {
     ['truck', 'Cold-Chain Delivery', 'Freshness protected'],
     ['tag', 'Traceable Sources', 'Farm to door records'],
     ['clock', 'ABA Pay & Wing', 'Secure local payment'],
-    ['headset', 'Customer Support', 'Khmer & English help'],
+    ['headset', 'Customer Support', 'English help'],
   ]
   return (
     <section className="trust">
