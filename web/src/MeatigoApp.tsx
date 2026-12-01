@@ -1,3 +1,4 @@
+import './image-fallback'
 'use client'
 
 import { useEffect, useMemo, useState, useTransition } from 'react'
