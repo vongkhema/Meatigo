@@ -20,7 +20,7 @@ import {
 import KhqrPayment from './KhqrPayment'
 import { myMembershipAction, subscribeMembershipAction } from './membership-actions'
 
-const meatsByLinzHeaderMeat = '/imports/meats-by-linz-header-meat.jpg'
+const meatsByLinzHeaderMeat = '/brand/hero.jpg'
 const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
 const tigerPrawns = '/imports/images-1.jpg'
 const liveBlueCrabsThumb = '/imports/1-dozen-live-blue-crabs-1-1.jpg'
@@ -1139,7 +1139,7 @@ function Home({ add }: { add: (id: number) => void }) {
             </div>
           </div>
           <div className="hero-image">
-            <img src={meatsByLinzHeaderMeat} alt="Cambodian farmer selling fresh local food" />
+            <img src={meatsByLinzHeaderMeat} alt="Fresh beef, pork, chicken, duck and fish" />
             <div className="quality-card">
               <b>100%</b>
               <span>
