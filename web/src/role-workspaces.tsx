@@ -1193,6 +1193,8 @@ function SellerPanel({ active = 'overview', notify }: { active?: string; notify:
   const [cats, setCats] = useState<CategoryOption[]>([])
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [preview, setPreview] = useState('')
+  const [busy, setBusy] = useState(false)
   useEffectLive(() => {
     let live = true
     void listSellerProductsAction().then((r) => {
@@ -1215,16 +1217,30 @@ function SellerPanel({ active = 'overview', notify }: { active?: string; notify:
     event.preventDefault()
     const form = event.currentTarget
     const f = new FormData(form)
+    setBusy(true)
+    const file = f.get('photo')
+    let photoData = ''
+    if (file instanceof File && file.size > 0) {
+      try {
+        photoData = await shrinkImage(file)
+      } catch {
+        setBusy(false)
+        notify('Could not read that photo. Try a JPG or PNG.')
+        return
+      }
+    }
     const r = await createSellerProductAction({
       name: String(f.get('name') ?? '').trim(),
       price: Number(f.get('price')),
       stock: Number(f.get('stock')),
       sizeLabel: String(f.get('sizeLabel') ?? '').trim() || undefined,
       categoryId: String(f.get('categoryId') ?? ''),
-      imageUrl: String(f.get('imageUrl') ?? '').trim() || undefined,
+      imageUrl: photoData || String(f.get('imageUrl') ?? '').trim() || undefined,
     })
+    setBusy(false)
     if (r.ok) {
-      notify('Product sent for approval.')
+      notify('Product published. It is now live in the shop.')
+      setPreview('')
       form.reset()
       setReload((n) => n + 1)
     } else notify(r.message)
@@ -1232,6 +1248,23 @@ function SellerPanel({ active = 'overview', notify }: { active?: string; notify:
   const saveStock = async (id: number, value: string) => {
     const r = await updateStockAction(id, Number(value))
     notify(r.ok ? 'Stock updated.' : r.message)
+  }
+  const editPrice = async (id: number, current: number) => {
+    const v = window.prompt('New price in USD', String(current))
+    if (v === null) return
+    const price = Number(v)
+    if (!(price > 0)) {
+      notify('Enter a price above 0.')
+      return
+    }
+    const r = await updateSellerProductAction(id, { price })
+    notify(r.ok ? 'Price updated.' : r.message)
+    if (r.ok) setReload((n) => n + 1)
+  }
+  const toggleLive = async (id: number, live: boolean) => {
+    const r = await updateSellerProductAction(id, { live })
+    notify(r.ok ? (live ? 'Product is live.' : 'Product hidden from customers.') : r.message)
+    if (r.ok) setReload((n) => n + 1)
   }
   const approved = data?.farmStatus === 'APPROVED'
   if (active === 'orders' || active === 'sales') return <SellerOrdersLive mode={active} />
@@ -1251,15 +1284,15 @@ function SellerPanel({ active = 'overview', notify }: { active?: string; notify:
       )}
       <div className="ws-stats" style={active === 'overview' ? undefined : { display: 'none' }}>
         <Stat label="PRODUCTS" value={String(data?.products.length ?? 0)} help="Added by your farm" />
-        <Stat label="IN THE SHOP" value={String(data?.products.filter((p) => p.live).length ?? 0)} help="Approved and visible" />
-        <Stat label="WAITING" value={String(data?.products.filter((p) => !p.live).length ?? 0)} help="Waiting for approval" />
+        <Stat label="IN THE SHOP" value={String(data?.products.filter((p) => p.live).length ?? 0)} help="Visible to customers" />
+        <Stat label="HIDDEN" value={String(data?.products.filter((p) => !p.live).length ?? 0)} help="Hidden from customers" />
         <Stat label="FARM STATUS" value={data?.farmStatus ? data.farmStatus.charAt(0) + data.farmStatus.slice(1).toLowerCase() : '…'} help="Set by an administrator" />
       </div>
       <section className="ws-panel" style={active === 'editor' ? undefined : { display: 'none' }}>
         <div className="ws-panel-head">
           <div>
             <h2>{data?.farmName ?? 'My farm'}</h2>
-            <p>New products appear in the shop after an administrator approves them.</p>
+            <p>New products go live in the shop as soon as you publish them.</p>
           </div>
         </div>
         {approved && (
@@ -1296,11 +1329,26 @@ function SellerPanel({ active = 'overview', notify }: { active?: string; notify:
               </select>
             </label>
             <label>
-              Photo link (optional)
+              Photo
+              <input
+                name="photo"
+                type="file"
+                accept="image/*"
+                onChange={(event) => {
+                  const picked = event.target.files?.[0]
+                  setPreview(picked ? URL.createObjectURL(picked) : '')
+                }}
+              />
+            </label>
+            {preview && (
+              <img src={preview} alt="Preview" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 12 }} />
+            )}
+            <label>
+              Or photo link (optional)
               <input name="imageUrl" type="url" placeholder="https://..." />
             </label>
-            <button className="primary" type="submit" style={{ gridColumn: '1 / -1' }}>
-              Submit for approval
+            <button className="primary" type="submit" disabled={busy} style={{ gridColumn: '1 / -1' }}>
+              {busy ? 'Publishing…' : 'Publish product'}
             </button>
           </form>
         )}
@@ -1336,6 +1384,7 @@ function SellerPanel({ active = 'overview', notify }: { active?: string; notify:
                   <th style={cell}>Price</th>
                   <th style={cell}>Stock</th>
                   <th style={cell}>Status</th>
+                  <th style={cell}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1353,7 +1402,15 @@ function SellerPanel({ active = 'overview', notify }: { active?: string; notify:
                         onBlur={(event) => void saveStock(p.id, event.target.value)}
                       />
                     </td>
-                    <td style={cell}><Badge>{p.live ? 'In the shop' : 'Waiting for approval'}</Badge></td>
+                    <td style={cell}><Badge>{p.live ? 'Live' : 'Hidden'}</Badge></td>
+                    <td style={cell}>
+                      <button type="button" onClick={() => void editPrice(p.id, p.price)}>
+                        Edit price
+                      </button>{' '}
+                      <button type="button" onClick={() => void toggleLive(p.id, !p.live)}>
+                        {p.live ? 'Hide' : 'Show'}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1579,4 +1636,28 @@ function SellerOrdersLive({ mode }: { mode: 'orders' | 'sales' }) {
       </section>
     </>
   )
+}
+
+import { updateSellerProductAction } from './seller-actions'
+
+async function shrinkImage(file: File): Promise<string> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image()
+      i.onload = () => resolve(i)
+      i.onerror = () => reject(new Error('bad image'))
+      i.src = url
+    })
+    const scale = Math.min(1, 720 / Math.max(img.width, img.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.width * scale)
+    canvas.height = Math.round(img.height * scale)
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('no canvas')
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/jpeg', 0.72)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }

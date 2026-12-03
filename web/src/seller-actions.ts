@@ -73,3 +73,15 @@ export async function listSellerOrdersAction(): Promise<Result<SellerOrders>> {
     return fail(e, 'We could not load your orders.')
   }
 }
+
+export async function updateSellerProductAction(
+  id: number,
+  patch: { price?: number; description?: string; live?: boolean },
+): Promise<Result<null>> {
+  try {
+    await api('post', `/seller/products/${id}/edit`, patch)
+    return { ok: true, data: null }
+  } catch (e) {
+    return fail(e, 'We could not update the product.')
+  }
+}

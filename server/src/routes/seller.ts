@@ -45,7 +45,11 @@ const createSchema = z.object({
   stock: z.number().int().min(0).max(100000),
   sizeLabel: z.string().trim().max(80).optional(),
   categoryId: z.string().min(1),
-  imageUrl: z.string().url().optional().or(z.literal("")),
+  imageUrl: z
+    .string()
+    .max(400000)
+    .refine((v) => v === "" || /^(https?:\/\/|data:image\/)/.test(v), "Bad image")
+    .optional(),
   description: z.string().trim().max(500).optional(),
 });
 
@@ -71,7 +75,7 @@ router.post("/products", async (req, res) => {
       description: d.description || null,
       categoryId: d.categoryId,
       farmId: farm.id,
-      isActive: false,
+      isActive: true,
     },
   });
   res.status(201).json({ success: true, data: { id: product.id } });
@@ -87,6 +91,30 @@ router.post("/products/:id/stock", async (req, res) => {
     : { count: 0 };
   if (!done.count) return res.status(404).json(err("NOT_FOUND", "Product not found"));
   res.json({ success: true, data: { id, stock: stock.data } });
+});
+
+const editSchema = z.object({
+  price: z.number().positive().max(10000).optional(),
+  description: z.string().trim().max(500).optional(),
+  live: z.boolean().optional(),
+});
+
+router.post("/products/:id/edit", async (req, res) => {
+  const parsed = editSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(422).json(err("VALIDATION_ERROR", "Please check the details"));
+  const farm = await myFarm(req.user!.id);
+  const id = Number(req.params.id);
+  const d = parsed.data;
+  const data: { priceCents?: number; description?: string | null; isActive?: boolean } = {};
+  if (d.price !== undefined) data.priceCents = Math.round(d.price * 100);
+  if (d.description !== undefined) data.description = d.description || null;
+  if (d.live !== undefined) data.isActive = d.live;
+  const done =
+    farm && farm.status === "APPROVED"
+      ? await prisma.product.updateMany({ where: { id, farmId: farm.id }, data })
+      : { count: 0 };
+  if (!done.count) return res.status(404).json(err("NOT_FOUND", "Product not found"));
+  res.json({ success: true, data: { id } });
 });
 
 router.get("/orders", async (req, res) => {
