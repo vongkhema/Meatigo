@@ -4372,3 +4372,7 @@ textarea {
   .lg-aside-copy h1 { font-size: 26px; }
   .lg-card { padding: 20px 20px 32px; }
 }
+
+body.auth-full header,
+body.auth-full footer { display: none !important; }
+body.auth-full .lg-page { min-height: 100vh; }

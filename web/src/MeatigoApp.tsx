@@ -284,6 +284,10 @@ const money = (n: number) => `$${n.toFixed(2)}`
 function App({ initialProducts }: { initialProducts?: Product[] }) {
   if (initialProducts?.length) products = initialProducts
   const [route, setRoute] = useState<Route>({ page: 'home' })
+  useEffect(() => {
+    document.body.classList.toggle('auth-full', route.page === 'auth')
+    return () => document.body.classList.remove('auth-full')
+  }, [route.page])
   const [cart, setCart] = useState<CartItem[]>([])
   const [drawer, setDrawer] = useState(false)
   const [mobile, setMobile] = useState(false)
