@@ -96,12 +96,29 @@ export function AuthExperience({
 }) {
   const [seller, setSeller] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [info, setInfo] = useState('')
+  const [savedEmail] = useState(() => {
+    try {
+      return localStorage.getItem('meatigo-email') ?? ''
+    } catch {
+      return ''
+    }
+  })
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     setError('')
+    setInfo('')
+    if (mode === 'Login') {
+      try {
+        if (formData.get('remember')) localStorage.setItem('meatigo-email', String(formData.get('email') ?? ''))
+        else localStorage.removeItem('meatigo-email')
+      } catch {
+        /* storage may be unavailable */
+      }
+    }
     startTransition(async () => {
       const result =
         mode === 'Login' ? await loginAction(formData) : await createAccountAction(formData)
@@ -114,121 +131,125 @@ export function AuthExperience({
     })
   }
   return (
-    <main className="ws-auth-page">
-      <section className="ws-auth-aside">
-        <button className="logo" onClick={() => go()}>
-          <img className="brand-logo-image" src="/brand/meatigo-logo.png" alt="Meatigo" />
+    <main className="lg-page">
+      <section className="lg-aside">
+        <button type="button" className="lg-logo" onClick={() => go()} aria-label="Meatigo home">
+          <img src="/brand/meatigo-logo.png" alt="Meatigo" />
         </button>
-        <div>
-          <Badge tone="info">MEATIGO ACCOUNT</Badge>
-          <h1>{mode === 'Login' ? 'Welcome back.' : 'Start with a simple account.'}</h1>
-          <p>Shop, manage products, or review marketplace activity from one clear workspace.</p>
+        <div className="lg-aside-copy">
+          <h1>{mode === 'Login' ? 'Welcome Back' : 'Join Meatigo'}</h1>
+          <p>
+            {mode === 'Login'
+              ? 'Sign in with your credentials to access your account.'
+              : 'Create an account to shop fresh local meat and seafood, or to sell as a farm.'}
+          </p>
         </div>
-        <ol>
-          <li>
-            <b>Customer</b>
-            <span>Shop and follow orders</span>
-          </li>
-          <li>
-            <b>Farm or supplier</b>
-            <span>Apply, list products, fulfil orders</span>
-          </li>
-          <li>
-            <b>Administrator</b>
-            <span>Review access and marketplace activity</span>
-          </li>
-        </ol>
       </section>
-      <section className="ws-auth-card">
-        <button className="ws-back" onClick={() => go()}>
+      <section className="lg-card">
+        <button type="button" className="lg-back" onClick={() => go()}>
           ← Back to shop
         </button>
-        <small>{mode === 'Login' ? 'SIGN IN' : 'CREATE ACCOUNT'}</small>
-        <h2>{mode}</h2>
-        <p>
-          {mode === 'Login'
-            ? 'Enter your details to continue.'
-            : 'New accounts begin as customers unless you apply as a seller.'}
-        </p>
-        <form onSubmit={submit}>
-          {mode === 'Create Account' && (
-            <label>
-              Full name
+        <div className="lg-form-wrap">
+          <h2 className="lg-title">{mode === 'Login' ? 'Login to Your Account' : 'Create Your Account'}</h2>
+          <p className="lg-greet">{greeting()}!</p>
+          <form onSubmit={submit}>
+            {mode === 'Create Account' && (
+              <label className="lg-field">
+                <span>Full name</span>
+                <input name="fullName" required minLength={2} autoComplete="name" placeholder="Your full name" />
+              </label>
+            )}
+            <label className="lg-field">
+              <span>Email Address</span>
               <input
-                name="fullName"
+                name="email"
+                type="email"
                 required
-                minLength={2}
-                autoComplete="name"
-                placeholder="Your full name"
+                autoComplete="email"
+                defaultValue={mode === 'Login' ? savedEmail : ''}
+                placeholder="you@example.com"
               />
             </label>
-          )}
-          <label>
-            Email address
-            <input
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="name@example.com"
-            />
-          </label>
-          <label>
-            Password
-            <div className="ws-password">
-              <input
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={8}
-                autoComplete={mode === 'Login' ? 'current-password' : 'new-password'}
-                placeholder="At least 8 characters"
-              />
-              <button type="button" onClick={() => setShowPassword(!showPassword)}>
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </div>
-          </label>
-          {mode === 'Create Account' && (
-            <label className="ws-check">
-              <input
-                name="seller"
-                type="checkbox"
-                checked={seller}
-                onChange={(event) => setSeller(event.target.checked)}
-              />
-              <span>
-                <b>Register as a farm or supplier</b>
-                <small>Your application will be pending until an administrator approves it.</small>
-              </span>
+            <label className="lg-field">
+              <span>Password</span>
+              <div className="lg-pass">
+                <input
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete={mode === 'Login' ? 'current-password' : 'new-password'}
+                  placeholder={mode === 'Login' ? 'Enter your password' : 'At least 8 characters'}
+                />
+                <button
+                  type="button"
+                  className="lg-eye"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  <EyeIcon off={!showPassword} />
+                </button>
+              </div>
             </label>
-          )}
-          {error && (
-            <p className="ws-auth-error" role="alert">
-              {error}
-            </p>
-          )}
-          <button className="primary" type="submit" disabled={isPending}>
-            {isPending
-              ? mode === 'Login'
-                ? 'Signing in…'
-                : 'Creating account…'
-              : mode === 'Login'
-                ? 'Sign in'
-                : seller
-                  ? 'Create account and apply'
-                  : 'Create customer account'}
-          </button>
-        </form>
-        <button className="text-btn" onClick={() => go(mode === 'Login' ? 'register' : 'login')}>
-          {mode === 'Login'
-            ? 'New to Meatigo? Create an account'
-            : 'Already have an account? Sign in'}
-        </button>
-        <Notice title="Secure account">
-          Your password is handled by Meatigo’s secure account service and is never exposed in the
-          browser.
-        </Notice>
+            {mode === 'Login' ? (
+              <div className="lg-row">
+                <label className="lg-check">
+                  <input name="remember" type="checkbox" defaultChecked={Boolean(savedEmail)} />
+                  <span>Remember me</span>
+                </label>
+                <button
+                  type="button"
+                  className="lg-forgot"
+                  onClick={() =>
+                    setInfo('Password reset by email is coming soon. For now, please contact the Meatigo team.')
+                  }
+                >
+                  Forgot Password?
+                </button>
+              </div>
+            ) : (
+              <label className="lg-check lg-seller">
+                <input
+                  name="seller"
+                  type="checkbox"
+                  checked={seller}
+                  onChange={(event) => setSeller(event.target.checked)}
+                />
+                <span>
+                  <b>Register as a farm or supplier</b>
+                  <small>Your application stays pending until an administrator approves it.</small>
+                </span>
+              </label>
+            )}
+            {info && (
+              <p className="lg-info" role="status">
+                {info}
+              </p>
+            )}
+            {error && (
+              <p className="lg-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="lg-submit" type="submit" disabled={isPending}>
+              {isPending
+                ? mode === 'Login'
+                  ? 'Signing in…'
+                  : 'Creating account…'
+                : mode === 'Login'
+                  ? 'Login'
+                  : seller
+                    ? 'Create account and apply'
+                    : 'Create account'}
+            </button>
+          </form>
+          <p className="lg-switch">
+            {mode === 'Login' ? "Don't have an account?" : 'Already have an account?'}{' '}
+            <button type="button" onClick={() => go(mode === 'Login' ? 'register' : 'login')}>
+              {mode === 'Login' ? 'Register' : 'Login'}
+            </button>
+          </p>
+        </div>
       </section>
     </main>
   )
@@ -1660,4 +1681,19 @@ async function shrinkImage(file: File): Promise<string> {
   } finally {
     URL.revokeObjectURL(url)
   }
+}
+
+function greeting() {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good Morning' : h < 18 ? 'Good Afternoon' : 'Good Evening'
+}
+
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+      {off && <path d="M3 3l18 18" />}
+    </svg>
+  )
 }

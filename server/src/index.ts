@@ -5,6 +5,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import { prisma } from "./lib/prisma.js";
 import authRouter from "./routes/auth.js";
 import productsRouter from "./routes/products.js";
@@ -13,11 +14,46 @@ import paymentsRouter from "./routes/payments.js";
 import adminRouter from "./routes/admin.js";
 import { startTelegramBot } from "./lib/telegram.js";
 
+if (!process.env.JWT_ACCESS_SECRET || process.env.JWT_ACCESS_SECRET.length < 32) {
+  console.warn("WARNING: JWT_ACCESS_SECRET is missing or shorter than 32 characters. Use a long random secret.");
+}
+
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
+
+const tooMany = {
+  success: false,
+  error: { code: "TOO_MANY_REQUESTS", message: "Too many attempts. Please try again later." },
+};
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: tooMany,
+});
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: tooMany,
+});
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 300,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: tooMany,
+});
+app.use("/api/v1/auth/login", loginLimiter);
+app.use("/api/v1/auth/register", registerLimiter);
+app.use("/api/v1", apiLimiter);
 
 app.get("/api/v1/health", async (_req, res) => {
   try {

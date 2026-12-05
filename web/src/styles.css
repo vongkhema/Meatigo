@@ -4336,3 +4336,39 @@ textarea {
     min-width: 38px;
   }
 }
+
+.lg-page { min-height: 100vh; display: grid; grid-template-columns: minmax(300px, 5fr) 6fr; background: #fffaf5; }
+.lg-aside { background: linear-gradient(160deg, #5c0f1e 0%, #8b1d33 100%); color: #fff; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; }
+.lg-logo { background: #fbf3ea; border: 0; border-radius: 12px; padding: 12px 18px; align-self: flex-start; cursor: pointer; }
+.lg-logo img { height: 44px; display: block; }
+.lg-aside-copy h1 { font-size: 36px; margin: 0 0 10px; }
+.lg-aside-copy p { opacity: 0.88; max-width: 360px; line-height: 1.55; font-size: 17px; margin: 0; }
+.lg-card { display: flex; flex-direction: column; padding: 28px 48px; }
+.lg-back { align-self: flex-start; background: none; border: 0; color: #7a1428; font-weight: 600; cursor: pointer; font-size: 15px; }
+.lg-form-wrap { width: 100%; max-width: 430px; margin: auto; }
+.lg-title { font-size: 28px; margin: 0 0 6px; color: #2b0f14; }
+.lg-greet { margin: 0 0 24px; color: #7b6a6c; font-size: 16px; }
+.lg-field { display: block; margin-bottom: 16px; }
+.lg-field > span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: #3a1a20; }
+.lg-field input { width: 100%; box-sizing: border-box; border: 1px solid #e3d5cb; border-radius: 10px; padding: 13px 14px; font-size: 16px; background: #fff; }
+.lg-field input:focus { outline: 2px solid #c98a96; border-color: #8b1d33; }
+.lg-pass { position: relative; }
+.lg-pass input { padding-right: 46px; }
+.lg-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #7b6a6c; cursor: pointer; padding: 6px; display: flex; }
+.lg-row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 18px; }
+.lg-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #3a1a20; cursor: pointer; }
+.lg-forgot { background: none; border: 0; color: #8b1d33; font-weight: 600; cursor: pointer; font-size: 14px; }
+.lg-seller { align-items: flex-start; margin-bottom: 18px; }
+.lg-seller small { display: block; color: #7b6a6c; font-size: 12px; margin-top: 2px; }
+.lg-submit { width: 100%; background: #7a1428; color: #fff; border: 0; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.lg-submit:disabled { opacity: 0.6; cursor: wait; }
+.lg-error { color: #b3261e; background: #fdecea; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 0 0 14px; }
+.lg-info { color: #5c4a1e; background: #fdf3d8; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 0 0 14px; }
+.lg-switch { text-align: center; margin-top: 20px; color: #7b6a6c; font-size: 15px; }
+.lg-switch button { background: none; border: 0; color: #8b1d33; font-weight: 700; cursor: pointer; font-size: 15px; }
+@media (max-width: 820px) {
+  .lg-page { grid-template-columns: 1fr; }
+  .lg-aside { padding: 24px; gap: 20px; }
+  .lg-aside-copy h1 { font-size: 26px; }
+  .lg-card { padding: 20px 20px 32px; }
+}
