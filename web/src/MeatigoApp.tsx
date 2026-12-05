@@ -2903,7 +2903,7 @@ function PlanIcon({ name }: { name: string }) {
 
 import { BrandLogo } from './brand-logo'
 
-const showcaseIds = [39, 13, 37, 4, 48]
+const showcaseIds = [2, 13, 37, 4, 41]
 
 function HeroShowcase({ add }: { add: (id: number, qty?: number) => void }) {
   const items = showcaseIds
@@ -2970,32 +2970,9 @@ function HeroShowcase({ add }: { add: (id: number, qty?: number) => void }) {
             }
           }}
         >
-          <div className="sc-media">
+          <button className="sc-media" onClick={() => go(`product/${p.id}`)} aria-label={`View ${p.name}`}>
             <img src={productImage(p, 'main')} alt={p.name} draggable={false} />
-            <span className="sc-chip">
-              <SnowIcon /> 0°C–4°C
-            </span>
-          </div>
-          <div className="sc-body">
-            <h3 className="sc-name">{p.name}</h3>
-            <p className="sc-origin">
-              <PinIcon /> {p.province}
-            </p>
-            <div className="sc-row">
-              <p className="sc-price">
-                <strong>{money(p.price)}</strong>
-                <span>/kg</span>
-              </p>
-              <div className="sc-actions">
-                <button className="sc-view" onClick={() => go(`product/${p.id}`)}>
-                  View
-                </button>
-                <button className="sc-add" disabled={!p.stock} onClick={() => add(p.id)}>
-                  + Add
-                </button>
-              </div>
-            </div>
-          </div>
+          </button>
         </div>
       </div>
       <div className="sc-controls">
@@ -3020,31 +2997,6 @@ function HeroShowcase({ add }: { add: (id: number, qty?: number) => void }) {
           <Icon name="arrow" size={18} />
         </button>
       </div>
-      <div className="sc-float">
-        <b>100%</b>
-        <span>
-          Local &amp;
-          <br />
-          traceable
-        </span>
-      </div>
     </div>
-  )
-}
-
-function SnowIcon() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      <path d="M12 2v20M4.2 7l15.6 10M19.8 7L4.2 17" />
-    </svg>
-  )
-}
-
-function PinIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
-      <circle cx="12" cy="9.5" r="2.5" />
-    </svg>
   )
 }

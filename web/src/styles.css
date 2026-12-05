@@ -4515,3 +4515,9 @@ body.auth-full .lg-page { min-height: 100vh; }
 @media (max-width: 860px) { .sc-float { top: 190px; left: 10px; } }
 @media (max-width: 860px) { .hero .hero-inner > * { order: 1; } .hero .hero-inner > .hero-showcase { order: 2; } }
 .sc-float { background: rgb(255 255 255 / 62%); }
+
+/* photo-only showcase + user logo */
+.brand-img { height: 34px; width: auto; display: block; }
+.sc-card { border-radius: 20px; box-shadow: 0 14px 40px rgb(0 0 0 / 12%); }
+.sc-media { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; aspect-ratio: 4 / 3; background: #f3ebe4; }
+.sc-chip, .sc-float, .sc-body { display: none; }
