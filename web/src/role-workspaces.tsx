@@ -91,9 +91,11 @@ const customerTabs = [
 export function AuthExperience({
   mode,
   onAuthenticated,
+  admin = false,
 }: {
   mode: 'Login' | 'Create Account'
   onAuthenticated: (user: AppUserView) => void
+  admin?: boolean
 }) {
   const [seller, setSeller] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -122,7 +124,7 @@ export function AuthExperience({
     }
     startTransition(async () => {
       const result =
-        mode === 'Login' ? await loginAction(formData) : await createAccountAction(formData)
+        mode === 'Login' ? await loginAction(formData, admin ? 'admin' : undefined) : await createAccountAction(formData)
       if (!result.ok) {
         setError(result.message)
         return
@@ -138,9 +140,11 @@ export function AuthExperience({
           <BrandLogo />
         </button>
         <div className="lg-aside-copy">
-          <h1>{mode === 'Login' ? 'Welcome Back' : 'Join Meatigo'}</h1>
+          <h1>{admin ? 'Admin Portal' : mode === 'Login' ? 'Welcome Back' : 'Join Meatigo'}</h1>
           <p>
-            {mode === 'Login'
+            {admin
+              ? 'Authorised Meatigo administrators only.'
+              : mode === 'Login'
               ? 'Sign in with your credentials to access your account.'
               : 'Create an account to shop fresh local meat and seafood, or to sell as a farm.'}
           </p>
@@ -151,8 +155,8 @@ export function AuthExperience({
           ← Back to shop
         </button>
         <div className="lg-form-wrap">
-          <h2 className="lg-title">{mode === 'Login' ? 'Login to Your Account' : 'Create Your Account'}</h2>
-          <p className="lg-greet">{greeting()}!</p>
+          <h2 className="lg-title">{admin ? 'Administrator Sign In' : mode === 'Login' ? 'Login to Your Account' : 'Create Your Account'}</h2>
+          <p className="lg-greet">{admin ? 'Sign in to manage Meatigo.' : `${greeting()}!`}</p>
           <form onSubmit={submit}>
             {mode === 'Create Account' && (
               <label className="lg-field">
@@ -192,7 +196,7 @@ export function AuthExperience({
                 </button>
               </div>
             </label>
-            {mode === 'Login' ? (
+            {admin ? null : mode === 'Login' ? (
               <div className="lg-row">
                 <label className="lg-check">
                   <input name="remember" type="checkbox" defaultChecked={Boolean(savedEmail)} />
@@ -244,12 +248,14 @@ export function AuthExperience({
                     : 'Create account'}
             </button>
           </form>
+          {!admin && (
           <p className="lg-switch">
             {mode === 'Login' ? "Don't have an account?" : 'Already have an account?'}{' '}
             <button type="button" onClick={() => go(mode === 'Login' ? 'register' : 'login')}>
               {mode === 'Login' ? 'Register' : 'Login'}
             </button>
           </p>
+          )}
         </div>
       </section>
     </main>
@@ -274,7 +280,7 @@ export function RoleWorkspace({
     window.setTimeout(() => setFeedback(''), 3200)
   }
   if (!currentUser)
-    return <AuthExperience mode="Login" onAuthenticated={(user) => onAuthChange?.(user)} />
+    return <AuthExperience mode="Login" admin={role === 'admin'} onAuthenticated={(user) => onAuthChange?.(user)} />
   if (currentUser.accountType !== role) {
     return (
       <main className="ws-access-denied">

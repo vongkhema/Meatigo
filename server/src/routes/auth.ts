@@ -94,6 +94,12 @@ router.post("/login", async (req, res) => {
   const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
   if (!ok) return res.status(401).json(invalid);
 
+  // Admin accounts may only sign in through the admin portal, and the admin
+  // portal accepts nothing else. Same generic error so nothing is revealed.
+  const isAdmin = user.role === "ADMIN";
+  const adminPortal = req.body?.portal === "admin";
+  if (isAdmin !== adminPortal) return res.status(401).json(invalid);
+
   res.json({
     success: true,
     data: { token: signToken(user), user: publicUser(user, user.farm) },

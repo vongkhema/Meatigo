@@ -46,7 +46,7 @@ export async function createAccountAction(formData: FormData): Promise<AuthActio
   }
 }
 
-export async function loginAction(formData: FormData): Promise<AuthActionResult> {
+export async function loginAction(formData: FormData, portal?: 'admin'): Promise<AuthActionResult> {
   const email = clean(formData, 'email').toLowerCase()
   const password = String(formData.get('password') ?? '')
   if (!emailPattern.test(email) || !password) {
@@ -56,6 +56,7 @@ export async function loginAction(formData: FormData): Promise<AuthActionResult>
     const data = await api<{ token: string; user: ApiUser }>('post', '/auth/login', {
       email,
       password,
+      ...(portal ? { portal } : {}),
     })
     setToken(data.token)
     return { ok: true, user: toUserView(data.user) }

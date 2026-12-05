@@ -92,7 +92,7 @@ type Route =
   | { page: 'category'; category: string }
   | { page: 'product'; id: number }
   | { page: 'info'; title: string }
-  | { page: 'auth'; mode: 'Login' | 'Create Account' }
+  | { page: 'auth'; mode: 'Login' | 'Create Account'; admin?: boolean }
   | { page: 'marketplace'; slug: string }
 
 let products = productsData as Product[]
@@ -243,6 +243,7 @@ function readRoute(): Route {
   if (hash.startsWith('category/'))
     return { page: 'category', category: decodeURIComponent(hash.split('/').slice(1).join('/')) }
   if (hash === 'login') return { page: 'auth', mode: 'Login' }
+  if (hash === 'admin-login') return { page: 'auth', mode: 'Login', admin: true }
   if (hash === 'register') return { page: 'auth', mode: 'Create Account' }
   if (
     [
@@ -283,10 +284,6 @@ const money = (n: number) => `$${n.toFixed(2)}`
 function App({ initialProducts }: { initialProducts?: Product[] }) {
   if (initialProducts?.length) products = initialProducts
   const [route, setRoute] = useState<Route>({ page: 'home' })
-  useEffect(() => {
-    document.body.classList.toggle('auth-full', route.page === 'auth')
-    return () => document.body.classList.remove('auth-full')
-  }, [route.page])
   const [cart, setCart] = useState<CartItem[]>([])
   const [drawer, setDrawer] = useState(false)
   const [mobile, setMobile] = useState(false)
@@ -307,6 +304,11 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
   const [orders, setOrders] = useState<SimulatedOrder[]>([])
   const [storageReady, setStorageReady] = useState(false)
   const [currentUser, setCurrentUser] = useState<AppUserView | null>(null)
+  useEffect(() => {
+    const adminGate = route.page === 'marketplace' && route.slug === 'admin' && !currentUser
+    document.body.classList.toggle('auth-full', route.page === 'auth' || adminGate)
+    return () => document.body.classList.remove('auth-full')
+  }, [route, currentUser])
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set())
   const [persistedOrders, setPersistedOrders] = useState<OrderView[]>([])
   const [feedback, setFeedback] = useState('')
@@ -591,7 +593,9 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
             />
           )}
           {route.page === 'info' && <InfoPage title={route.title} />}
-          {route.page === 'auth' && <AuthPage mode={route.mode} onAuthenticated={setCurrentUser} />}
+          {route.page === 'auth' && (
+            <AuthPage mode={route.mode} admin={route.admin} onAuthenticated={setCurrentUser} />
+          )}
           {route.page === 'marketplace' && (
             <MarketplacePage
               slug={route.slug}
@@ -2018,12 +2022,14 @@ function InfoPage({ title }: { title: string }) {
 
 function AuthPage({
   mode,
+  admin,
   onAuthenticated,
 }: {
   mode: 'Login' | 'Create Account'
+  admin?: boolean
   onAuthenticated: (user: AppUserView) => void
 }) {
-  return <AuthExperience mode={mode} onAuthenticated={onAuthenticated} />
+  return <AuthExperience mode={mode} admin={admin} onAuthenticated={onAuthenticated} />
 }
 
 function ImporterProfileDetails({ farm }: { farm: Farm }) {
