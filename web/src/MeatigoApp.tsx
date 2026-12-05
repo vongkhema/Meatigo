@@ -881,7 +881,11 @@ function ProductCard({ product, add }: { product: Product; add: (id: number) => 
       <button className="product-image" onClick={() => go(`product/${product.id}`)}>
         {product.oldPrice && <span className="badge">Promotion</span>}
         {!product.stock && <span className="stock-badge">Out Of Stock</span>}
-        {product.organic && <span className="organic-badge">Organic / Traceable</span>}
+        {product.organic && (
+          <span className="organic-badge">
+            <LeafIcon /> Organic
+          </span>
+        )}
         {product.imported && (
           <span className="imported-badge">Imported · {product.countryOfOrigin}</span>
         )}
@@ -898,7 +902,9 @@ function ProductCard({ product, add }: { product: Product; add: (id: number) => 
         />
       </button>
       <div className="product-info">
-        <span className="seller-type-badge">{product.sellerType}</span>
+        <span className="seller-type-badge" title={product.sellerType} aria-label={product.sellerType}>
+          <FarmerIcon />
+        </span>
         <small>
           {product.farm} · {product.location}
         </small>
@@ -1468,10 +1474,20 @@ function CategoryPage({ category, add }: { category: string; add: (id: number) =
           <b>{category}</b>
           <h1>{category}</h1>
           <p>Traceable local products, priced per kilogram in USD and KHR.</p>
+          <div className="quick-filters">
+            <button type="button" className={inStock ? 'on' : ''} onClick={() => setInStock(!inStock)}>
+              In stock
+            </button>
+            <button type="button" className={organic ? 'on' : ''} onClick={() => setOrganic(!organic)}>
+              Organic
+            </button>
+          </div>
         </div>
       </div>
       <section className="shell collection">
-        <div className="collection-tools">
+        <div className="collection-layout">
+        <div className="collection-tools side-filters">
+          <h3 className="side-title">Filters</h3>
           <span>
             <b>{matches.length}</b> products
           </span>
@@ -1520,6 +1536,7 @@ function CategoryPage({ category, add }: { category: string; add: (id: number) =
             </select>
           </label>
         </div>
+        <div className="collection-results">
         {matches.length ? (
           <div className="product-grid collection-grid">
             {matches.map((p) => (
@@ -1532,6 +1549,8 @@ function CategoryPage({ category, add }: { category: string; add: (id: number) =
             <p>Try widening your filters.</p>
           </div>
         )}
+        </div>
+        </div>
       </section>
     </main>
   )
@@ -2844,3 +2863,23 @@ function Footer() {
 }
 
 export default App
+
+function FarmerIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 10h18" />
+      <path d="M6 10c0-4 2.5-6 6-6s6 2 6 6" />
+      <circle cx="12" cy="14" r="3" />
+      <path d="M5 21c0-3.5 3-5 7-5s7 1.5 7 5" />
+    </svg>
+  )
+}
+
+function LeafIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14" />
+      <path d="M5 19c3-4 6-7 10-9" />
+    </svg>
+  )
+}
