@@ -135,7 +135,7 @@ export function AuthExperience({
     <main className="lg-page">
       <section className="lg-aside">
         <button type="button" className="lg-logo" onClick={() => go()} aria-label="Meatigo home">
-          <img src="/brand/meatigo-logo.png" alt="Meatigo" />
+          <BrandLogo />
         </button>
         <div className="lg-aside-copy">
           <h1>{mode === 'Login' ? 'Welcome Back' : 'Join Meatigo'}</h1>
@@ -1767,3 +1767,5 @@ function AdminMembersLive() {
     </section>
   )
 }
+
+import { BrandLogo } from './brand-logo'

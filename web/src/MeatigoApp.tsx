@@ -1,7 +1,7 @@
 import './image-fallback'
 'use client'
 
-import { useEffect, useMemo, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import productsData from './products.json'
 import farmsData from './farms.json'
 import { currentUserAction } from './auth-actions'
@@ -20,7 +20,6 @@ import {
 import KhqrPayment from './KhqrPayment'
 import { myMembershipAction, subscribeMembershipAction } from './membership-actions'
 
-const meatsByLinzHeaderMeat = '/brand/hero.jpg'
 const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
 const tigerPrawns = '/imports/images-1.jpg'
 const liveBlueCrabsThumb = '/imports/1-dozen-live-blue-crabs-1-1.jpg'
@@ -292,6 +291,18 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
   const [drawer, setDrawer] = useState(false)
   const [mobile, setMobile] = useState(false)
   const [search, setSearch] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  const closeSearch = () => {
+    setSearchOpen(false)
+    setSearch('')
+  }
   const [tier, setTier] = useState('')
   const [orders, setOrders] = useState<SimulatedOrder[]>([])
   const [storageReady, setStorageReady] = useState(false)
@@ -432,110 +443,23 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
 
   return (
     <div className="app">
-      <header className="site-header">
-        <div className="topbar">
-          <div className="shell topbar-inner">
-            <span>Fresh meat &amp; seafood, delivered from Cambodian farms.</span>
-          </div>
-        </div>
-        <div className="mainbar">
-          <div className="shell mainbar-inner">
-            <button className="mobile-menu" onClick={() => setMobile(true)} aria-label="Open menu">
-              <Icon name="menu" size={26} />
-            </button>
-            <button className="logo" onClick={() => go()} aria-label="Meatigo home">
-              <img className="brand-logo-image" src="/brand/meatigo-logo.png" alt="Meatigo" />
-            </button>
-            <div className="search-wrap">
-              <Icon name="search" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setSearch('')
-                  if (e.key === 'Enter' && suggestions[0]) {
-                    go(`product/${suggestions[0].id}`)
-                    setSearch('')
-                  }
-                }}
-                placeholder="Search meat, seafood, farm..."
-                aria-label="Search products"
-              />
-              {suggestions.length > 0 && (
-                <div className="suggestions">
-                  {suggestions.map((p) => (
-                    <button
-                      key={p.id}
-                      onClick={() => {
-                        go(`product/${p.id}`)
-                        setSearch('')
-                      }}
-                    >
-                      <img src={p.image} alt="" />
-                      <span>
-                        {p.name}
-                        <small>{money(p.price)}</small>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="header-actions">
-              <button
-                className="account-btn"
-                onClick={() => go(currentUser ? currentUser.accountType : 'login')}
-                aria-label={
-                  currentUser ? `Open account for ${currentUser.fullName}` : 'Open My Account'
-                }
-              >
-                <span className="header-action-icon">
-                  <Icon name="user" />
-                </span>
-                <span>
-                  <small>{currentUser ? 'Welcome back' : 'Account'}</small>
-                  {currentUser?.fullName || 'My Account'}
-                </span>
-              </button>
-              <button
-                className="favorite-header"
-                onClick={() => go(currentUser ? 'favorites' : 'login')}
-                aria-label={`Favorites, ${favoriteIds.size} saved`}
-              >
-                <Icon name="heart" size={22} />
-                <span>{favoriteIds.size}</span>
-              </button>
-              <button
-                className="cart-btn"
-                onClick={() => setDrawer(true)}
-                aria-label={`Shopping Cart with ${count} items`}
-              >
-                <span className="header-action-icon">
-                  <Icon name="cart" size={23} />
-                  <span className="count">{count}</span>
-                </span>
-                <span className="cart-label">
-                  <small>Shopping Cart</small>
-                  {money(subtotal)}
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-        <nav className="nav" aria-label="Main navigation">
-          <div className="shell nav-inner">
+      <header className={`sh ${scrolled ? 'scrolled' : ''}`}>
+        <div className="sh-bar">
+          <button className="sh-burger" onClick={() => setMobile(true)} aria-label="Open menu">
+            <Icon name="menu" size={24} />
+          </button>
+          <button className="sh-logo" onClick={() => go()} aria-label="Meatigo home">
+            <BrandLogo />
+          </button>
+          <nav className="sh-nav" aria-label="Main navigation">
             <button className={activeNav('home') ? 'active' : ''} onClick={() => go()}>
               Home
             </button>
-            <div className={`mega-trigger ${activeNav('shop') ? 'active' : ''}`}>
-              <button
-                aria-haspopup="true"
-                onClick={() => go('category/Red Meat')}
-                title="Open all shop categories"
-              >
-                Shop <Icon name="chevron" size={16} />
+            <div className={`sh-menu ${activeNav('shop') ? 'active' : ''}`}>
+              <button aria-haspopup="true" onClick={() => go('category/Red Meat')}>
+                Shop <Icon name="chevron" size={14} />
               </button>
-              <div className="mega">
+              <div className="sh-drop">
                 {Object.entries(navGroups).map(([group, cats]) => (
                   <div key={group}>
                     <strong>{group}</strong>
@@ -549,11 +473,7 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                 {extraCategories.length > 0 && (
                   <div>
                     {extraCategories.map((cat) => (
-                      <button
-                        className="mega-standalone"
-                        key={cat}
-                        onClick={() => go(`category/${encodeURIComponent(cat)}`)}
-                      >
+                      <button key={cat} onClick={() => go(`category/${encodeURIComponent(cat)}`)}>
                         {cat}
                       </button>
                     ))}
@@ -561,16 +481,10 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                 )}
               </div>
             </div>
-            <button
-              className={activeNav('membership') ? 'active' : ''}
-              onClick={() => go('membership')}
-            >
+            <button className={activeNav('membership') ? 'active' : ''} onClick={() => go('membership')}>
               Membership
             </button>
-            <button
-              className={activeNav('promotions') ? 'active' : ''}
-              onClick={() => go('category/Promotion')}
-            >
+            <button className={activeNav('promotions') ? 'active' : ''} onClick={() => go('category/Promotion')}>
               Promotions
             </button>
             <button className={activeNav('farmers') ? 'active' : ''} onClick={() => go('farmers')}>
@@ -579,8 +493,86 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
             <button className={activeNav('contact') ? 'active' : ''} onClick={() => go('contact')}>
               Contact Us
             </button>
+          </nav>
+          <div className="sh-tools">
+            <button
+              className="sh-icon"
+              onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+              aria-label="Search"
+              aria-expanded={searchOpen}
+            >
+              <Icon name="search" size={20} />
+            </button>
+            <button
+              className="sh-icon sh-heart"
+              onClick={() => go(currentUser ? 'favorites' : 'login')}
+              aria-label={`Favorites, ${favoriteIds.size} saved`}
+            >
+              <span className="sh-icon-wrap">
+                <Icon name="heart" size={20} />
+                <span className="sh-count">{favoriteIds.size}</span>
+              </span>
+            </button>
+            <button className="sh-cart" onClick={() => setDrawer(true)} aria-label={`Shopping Cart with ${count} items`}>
+              <span className="sh-icon-wrap">
+                <Icon name="cart" size={20} />
+                <span className="sh-count">{count}</span>
+              </span>
+              <span className="sh-total">{money(subtotal)}</span>
+            </button>
+            <button
+              className="sh-icon sh-account"
+              onClick={() => go(currentUser ? currentUser.accountType : 'login')}
+              aria-label={currentUser ? `Open account for ${currentUser.fullName}` : 'Open My Account'}
+              title={currentUser?.fullName || 'My Account'}
+            >
+              <Icon name="user" size={20} />
+            </button>
           </div>
-        </nav>
+        </div>
+        {searchOpen && (
+          <div className="sh-search">
+            <div className="sh-search-inner">
+              <Icon name="search" size={18} />
+              <input
+                autoFocus
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') closeSearch()
+                  if (e.key === 'Enter' && suggestions[0]) {
+                    go(`product/${suggestions[0].id}`)
+                    closeSearch()
+                  }
+                }}
+                placeholder="Search meat, seafood, farm..."
+                aria-label="Search products"
+              />
+              <button className="sh-icon" onClick={closeSearch} aria-label="Close search">
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+            {suggestions.length > 0 && (
+              <div className="sh-suggest">
+                {suggestions.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      go(`product/${p.id}`)
+                      closeSearch()
+                    }}
+                  >
+                    <img src={p.image} alt="" />
+                    <span>
+                      {p.name}
+                      <small>{money(p.price)}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </header>
 
       {search.trim().length > 1 ? (
@@ -736,7 +728,7 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
           <aside className="mobile-drawer">
             <div className="drawer-head">
               <span className="logo">
-                <img className="brand-logo-image" src="/brand/meatigo-logo.png" alt="Meatigo" />
+                <BrandLogo />
               </span>
               <button onClick={() => setMobile(false)}>
                 <Icon name="close" />
@@ -1145,17 +1137,7 @@ function Home({ add }: { add: (id: number) => void }) {
               </button>
             </div>
           </div>
-          <div className="hero-image">
-            <HeroSlides />
-            <div className="quality-card">
-              <b>100%</b>
-              <span>
-                Local &amp;
-                <br />
-                traceable
-              </span>
-            </div>
-          </div>
+          <HeroShowcase add={add} />
         </div>
       </section>
       <div className="gradient-line" aria-hidden="true" />
@@ -2835,7 +2817,7 @@ function Footer() {
       <div className="shell footer-grid">
         <div className="footer-brand">
           <span className="logo">
-            <img className="brand-logo-image" src="/brand/meatigo-logo.png" alt="Meatigo" />
+            <BrandLogo />
           </span>
           <p>
             Fresh from the farm. Straight to your door. Cambodia’s traceable marketplace for local
@@ -2888,24 +2870,6 @@ function LeafIcon() {
   )
 }
 
-const heroSlides = [meatsByLinzHeaderMeat, '/categories/red-meat.jpg', '/categories/poultry.jpg', '/categories/seafood.jpg']
-
-function HeroSlides() {
-  const [index, setIndex] = useState(0)
-  useEffect(() => {
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % heroSlides.length), 4500)
-    return () => window.clearInterval(timer)
-  }, [])
-  return (
-    <img
-      key={index}
-      className="hero-slide"
-      src={heroSlides[index]}
-      alt="Fresh beef, pork, chicken, duck and seafood"
-    />
-  )
-}
-
 function CheckIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -2933,6 +2897,154 @@ function PlanIcon({ name }: { name: string }) {
     <svg {...common} aria-hidden="true">
       <circle cx="12" cy="9" r="5" />
       <path d="M8.5 13.5L7 21l5-3 5 3-1.5-7.5" />
+    </svg>
+  )
+}
+
+import { BrandLogo } from './brand-logo'
+
+const showcaseIds = [39, 13, 37, 4, 48]
+
+function HeroShowcase({ add }: { add: (id: number, qty?: number) => void }) {
+  const items = showcaseIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p))
+  const count = items.length
+  const [index, setIndex] = useState(0)
+  const [hover, setHover] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const [dragX, setDragX] = useState(0)
+  const startX = useRef<number | null>(null)
+  const moved = useRef(false)
+  const showAt = (n: number) => setIndex(((n % count) + count) % count)
+  if (!count) return null
+  const p = items[index]
+  const paused = hover || focused || dragging
+  const onUp = (clientX: number) => {
+    if (startX.current === null) return
+    const dx = clientX - startX.current
+    startX.current = null
+    setDragX(0)
+    setDragging(false)
+    if (Math.abs(dx) > 50) showAt(index + (dx < 0 ? 1 : -1))
+  }
+  return (
+    <div
+      className={`hero-showcase ${paused ? 'sc-paused' : ''}`}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') showAt(index - 1)
+        if (e.key === 'ArrowRight') showAt(index + 1)
+      }}
+      aria-roledescription="carousel"
+      aria-label="Featured Meatigo products"
+    >
+      <div className="sc-card">
+        <div
+          key={p.id}
+          className="sc-slide"
+          style={dragX ? { transform: `translateX(${dragX * 0.35}px)` } : undefined}
+          onPointerDown={(e) => {
+            startX.current = e.clientX
+            moved.current = false
+            setDragging(true)
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={(e) => {
+            if (startX.current === null) return
+            const dx = e.clientX - startX.current
+            if (Math.abs(dx) > 6) moved.current = true
+            setDragX(dx)
+          }}
+          onPointerUp={(e) => onUp(e.clientX)}
+          onPointerCancel={() => onUp(startX.current ?? 0)}
+          onClickCapture={(e) => {
+            if (moved.current) {
+              e.preventDefault()
+              e.stopPropagation()
+              moved.current = false
+            }
+          }}
+        >
+          <div className="sc-media">
+            <img src={productImage(p, 'main')} alt={p.name} draggable={false} />
+            <span className="sc-chip">
+              <SnowIcon /> 0°C–4°C
+            </span>
+          </div>
+          <div className="sc-body">
+            <h3 className="sc-name">{p.name}</h3>
+            <p className="sc-origin">
+              <PinIcon /> {p.province}
+            </p>
+            <div className="sc-row">
+              <p className="sc-price">
+                <strong>{money(p.price)}</strong>
+                <span>/kg</span>
+              </p>
+              <div className="sc-actions">
+                <button className="sc-view" onClick={() => go(`product/${p.id}`)}>
+                  View
+                </button>
+                <button className="sc-add" disabled={!p.stock} onClick={() => add(p.id)}>
+                  + Add
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="sc-controls">
+        <button className="sc-arrow sc-prev" onClick={() => showAt(index - 1)} aria-label="Previous product">
+          <Icon name="arrow" size={18} />
+        </button>
+        <div className="sc-pills" role="tablist">
+          {items.map((it, i) => (
+            <button
+              key={it.id}
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Show ${it.name}`}
+              className={`sc-pill ${i === index ? 'on' : ''}`}
+              onClick={() => showAt(i)}
+            >
+              {i === index && <i className="sc-fill" onAnimationEnd={() => showAt(index + 1)} />}
+            </button>
+          ))}
+        </div>
+        <button className="sc-arrow" onClick={() => showAt(index + 1)} aria-label="Next product">
+          <Icon name="arrow" size={18} />
+        </button>
+      </div>
+      <div className="sc-float">
+        <b>100%</b>
+        <span>
+          Local &amp;
+          <br />
+          traceable
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function SnowIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 2v20M4.2 7l15.6 10M19.8 7L4.2 17" />
+    </svg>
+  )
+}
+
+function PinIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
     </svg>
   )
 }
