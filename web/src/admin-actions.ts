@@ -150,3 +150,23 @@ export async function reviewProductAction(id: number, approve: boolean): Promise
     return fail(e, 'We could not update the product.')
   }
 }
+
+export type AdminMember = {
+  id: string
+  name: string
+  email: string
+  phone: string | null
+  tier: string
+  startsAt: string
+  expiresAt: string
+  active: boolean
+  freeDeliveriesUsed: number
+}
+
+export async function listAdminMembersAction(): Promise<Result<AdminMember[]>> {
+  try {
+    return { ok: true, data: await api<AdminMember[]>('get', '/admin/memberships') }
+  } catch (error) {
+    return fail(error, 'We could not load memberships.')
+  }
+}

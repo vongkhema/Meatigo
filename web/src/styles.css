@@ -28,8 +28,8 @@
     font-family:
       'Inter', 'Noto Sans Khmer', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
       Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 18px;
+    line-height: 1.55;
   }
   button,
   input,
@@ -4398,3 +4398,16 @@ body.auth-full .lg-page { min-height: 100vh; }
   .collection-layout { grid-template-columns: 1fr; }
   .side-filters { position: static; }
 }
+
+.gradient-line { height: 5px; width: 100%; background: linear-gradient(90deg, #800020 0%, #d96b82 45%, #fbe3e8 100%); }
+.hero-slide { animation: heroFade 0.9s ease; }
+@keyframes heroFade { from { opacity: 0; } to { opacity: 1; } }
+
+.membership .plan { background: #fff; border: 1px solid #eadfd3; border-radius: 22px; padding: 30px 26px; box-shadow: 0 1px 2px rgb(0 0 0 / 4%); display: flex; flex-direction: column; text-align: left; }
+.membership .plan.popular { border: 2px solid #800020; box-shadow: 0 10px 30px rgb(128 0 32 / 12%); }
+.membership .plan .plan-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #fbe9ed; color: #800020; margin-bottom: 14px; }
+.membership .plan h3 { margin: 0 0 6px; font-size: 24px; }
+.membership .plan ul { list-style: none; padding: 0; margin: 18px 0 24px; display: grid; gap: 12px; flex: 1; }
+.membership .plan li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.4; }
+.membership .plan li svg { flex: none; color: #800020; margin-top: 2px; }
+.membership .plan button { width: 100%; }

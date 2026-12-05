@@ -154,4 +154,23 @@ router.post("/products/:id/reject", async (req, res) => {
   res.json({ success: true, data: { id: Number(req.params.id) } });
 });
 
+router.get("/memberships", async (_req, res) => {
+  const rows = await prisma.membership.findMany({ include: { user: true }, orderBy: { createdAt: "desc" } });
+  const now = new Date();
+  res.json({
+    success: true,
+    data: rows.map((m) => ({
+      id: m.id,
+      name: m.user.name,
+      email: m.user.email,
+      phone: m.user.phone,
+      tier: m.tier,
+      startsAt: m.startsAt,
+      expiresAt: m.expiresAt,
+      active: m.expiresAt > now,
+      freeDeliveriesUsed: m.freeDeliveriesUsed,
+    })),
+  });
+});
+
 export default router;

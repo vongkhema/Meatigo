@@ -74,6 +74,7 @@ const adminTabs = [
   ['sellers', 'Sellers'],
   ['products', 'Product review'],
   ['orders', 'Orders'],
+  ['memberships', 'Memberships'],
   ['accounts', 'Accounts'],
   ['support', 'Complaints'],
   ['delivery', 'Delivery'],
@@ -732,6 +733,7 @@ function ProductEditor({ notify }: { notify: Notify }) {
 
 function AdminPanel({ active, notify }: { active: string; notify: Notify }) {
   if (active === 'overview') return <AdminOverviewLive />
+  if (active === 'memberships') return <AdminMembersLive />
   if (active === 'orders') return <AdminOrdersLive notify={notify} />
   if (active === 'sellers') return <AdminSellersLive notify={notify} />
   if (active === 'products') return <AdminProductsLive notify={notify} />
@@ -1695,5 +1697,73 @@ function EyeIcon({ off }: { off: boolean }) {
       <circle cx="12" cy="12" r="3" />
       {off && <path d="M3 3l18 18" />}
     </svg>
+  )
+}
+
+import { listAdminMembersAction, type AdminMember } from './admin-actions'
+
+function AdminMembersLive() {
+  const [rows, setRows] = useState<AdminMember[] | null>(null)
+  const [error, setError] = useState('')
+  useEffectLive(() => {
+    let live = true
+    void listAdminMembersAction().then((r) => {
+      if (!live) return
+      if (r.ok) setRows(r.data)
+      else setError(r.message)
+    })
+    return () => {
+      live = false
+    }
+  }, [])
+  const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
+  const label = (tier: string) => tier.charAt(0) + tier.slice(1).toLowerCase()
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Members</h2>
+          <p>Everyone who joined a Meatigo membership appears here after their payment is confirmed.</p>
+        </div>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {rows && rows.length === 0 && (
+        <EmptyState title="No members yet" text="Members appear here after their payment is confirmed." />
+      )}
+      {rows && rows.length > 0 && (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+            <thead>
+              <tr>
+                <th style={cell}>Member</th>
+                <th style={cell}>Plan</th>
+                <th style={cell}>Joined</th>
+                <th style={cell}>Expires</th>
+                <th style={cell}>Free deliveries used</th>
+                <th style={cell}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((m) => (
+                <tr key={m.id}>
+                  <td style={cell}>
+                    {m.name}
+                    <br />
+                    <small>{m.email}</small>
+                  </td>
+                  <td style={cell}>{label(m.tier)}</td>
+                  <td style={cell}>{new Date(m.startsAt).toLocaleDateString()}</td>
+                  <td style={cell}>{new Date(m.expiresAt).toLocaleDateString()}</td>
+                  <td style={cell}>{m.freeDeliveriesUsed}</td>
+                  <td style={cell}>
+                    <Badge tone={m.active ? 'success' : 'warning'}>{m.active ? 'Active' : 'Expired'}</Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   )
 }
