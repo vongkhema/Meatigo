@@ -1368,8 +1368,13 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
                     Phone Number
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      maxLength={12}
+                      placeholder="e.g. 012345678"
                       value={form.phone}
-                      onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                      onChange={(event) =>
+                        setForm({ ...form, phone: event.target.value.replace(/\D/g, '').slice(0, 12) })
+                      }
                       autoComplete="tel"
                     />
                   </label>
