@@ -22,7 +22,8 @@ export const clearToken = () => {
 
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1',
-  timeout: 20000,
+  // The free Render server can take about a minute to wake up, so wait longer than that.
+  timeout: 65000,
 })
 
 // Send the login token with every request
@@ -46,11 +47,22 @@ export async function api<T>(
   body?: unknown,
 ): Promise<T> {
   try {
-    const { data } = await http.request({ method, url: path, data: body })
-    return data.data as T
+    const send = () => http.request({ method, url: path, data: body })
+    let result
+    try {
+      result = await send()
+    } catch (first) {
+      // No response at all (server asleep or network blip): wait a moment and try once more.
+      if (!axios.isAxiosError(first) || first.response) throw first
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+      result = await send()
+    }
+    return result.data.data as T
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      if (!error.response) throw new ApiError('Cannot reach the server. Please try again.')
+      if (!error.response) {
+        throw new ApiError('Cannot reach the server. It may be waking up, so please wait a minute and try again.')
+      }
       throw new ApiError(error.response.data?.error?.message ?? 'Something went wrong.')
     }
     throw new ApiError('Something went wrong.')
