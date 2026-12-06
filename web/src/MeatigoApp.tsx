@@ -1310,8 +1310,7 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
         {cancelMsg && <p className="member-note" role="status">{cancelMsg}</p>}
         <div className="plan-grid">
           {plans.map((plan) => (
-            <div className={`plan ${plan.name === 'Silver' ? 'popular' : ''}`} key={plan.name}>
-              {plan.name === 'Silver' && <em>Most Popular</em>}
+            <div className="plan" key={plan.name}>
               <div className="plan-icon">
                 <PlanIcon name={plan.name} />
               </div>
