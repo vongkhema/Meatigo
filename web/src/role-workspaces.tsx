@@ -1,8 +1,17 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 
-import { createAccountAction, loginAction, logoutAction } from './auth-actions'
+import {
+  createAccountAction,
+  forgotPasswordAction,
+  getAuthConfig,
+  googleLoginAction,
+  loginAction,
+  logoutAction,
+  resetPasswordAction,
+  type AuthConfig,
+} from './auth-actions'
 import type { AppUserView } from '@/lib/auth-types'
 
 type Role = 'customer' | 'seller' | 'admin'
@@ -98,6 +107,16 @@ export function AuthExperience({
   admin?: boolean
 }) {
   const [seller, setSeller] = useState(false)
+  const [forgot, setForgot] = useState(false)
+  const [verifyOpen, setVerifyOpen] = useState(false)
+  const [config, setConfig] = useState<AuthConfig | null>(null)
+  useEffectLive(() => {
+    let live = true
+    void getAuthConfig().then((c) => live && setConfig(c))
+    return () => {
+      live = false
+    }
+  }, [])
   const [showPassword, setShowPassword] = useState(false)
   const [info, setInfo] = useState('')
   const [savedEmail] = useState(() => {
@@ -109,11 +128,18 @@ export function AuthExperience({
   })
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
+  const needsVerify = mode === 'Create Account' && !!config?.requirePhoneVerification && !!config?.telegramBot
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     setError('')
     setInfo('')
+    if (needsVerify && !verifyOpen) {
+      // Step 2: show the code box and open Telegram (inside the tap, so it is not blocked).
+      setVerifyOpen(true)
+      window.open(`https://t.me/${config?.telegramBot}?start=register`, '_blank', 'noopener')
+      return
+    }
     if (mode === 'Login') {
       try {
         if (formData.get('remember')) localStorage.setItem('meatigo-email', String(formData.get('email') ?? ''))
@@ -155,6 +181,10 @@ export function AuthExperience({
           ← Back to shop
         </button>
         <div className="lg-form-wrap">
+          {forgot ? (
+            <ForgotFlow defaultEmail={savedEmail} telegramBot={config?.telegramBot ?? null} onBack={() => setForgot(false)} />
+          ) : (
+          <>
           <h2 className="lg-title">{admin ? 'Administrator Sign In' : mode === 'Login' ? 'Login to Your Account' : 'Create Your Account'}</h2>
           <p className="lg-greet">{admin ? 'Sign in to manage Meatigo.' : `${greeting()}!`}</p>
           <form onSubmit={submit}>
@@ -164,15 +194,58 @@ export function AuthExperience({
                 <input name="fullName" required minLength={2} autoComplete="name" placeholder="Your full name" />
               </label>
             )}
+            {mode === 'Create Account' && (
+              <label className="lg-field">
+                <span>Phone number</span>
+                <input
+                  name="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  required
+                  autoComplete="tel"
+                  placeholder="012 345 678"
+                  onInput={(event) => {
+                    event.currentTarget.value = event.currentTarget.value.replace(/[^\d+ ]/g, '')
+                  }}
+                />
+              </label>
+            )}
+            {needsVerify && verifyOpen && (
+              <div className="lg-verify">
+                {(
+                  <label className="lg-field">
+                    <span>Enter the 6-digit code</span>
+                    <input
+                      name="phoneCode"
+                      required
+                      autoFocus
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      autoComplete="one-time-code"
+                      placeholder="123456"
+                    />
+                    <small className="lg-hint">
+                      In Telegram, tap Start and share your phone number. The bot sends your code.{' '}
+                      <a href={`https://t.me/${config.telegramBot}?start=register`} target="_blank" rel="noreferrer">
+                        Open Telegram again
+                      </a>
+                    </small>
+                  </label>
+                )}
+              </div>
+            )}
             <label className="lg-field">
-              <span>Email Address</span>
+              <span>
+                {admin ? 'Email Address' : mode === 'Login' ? 'Phone number or email' : 'Email (optional)'}
+              </span>
               <input
                 name="email"
-                type="email"
-                required
-                autoComplete="email"
+                type={admin || mode === 'Create Account' ? 'email' : 'text'}
+                required={mode === 'Login'}
+                autoComplete={mode === 'Login' && !admin ? 'username' : 'email'}
                 defaultValue={mode === 'Login' ? savedEmail : ''}
-                placeholder="you@example.com"
+                placeholder={admin ? 'you@example.com' : mode === 'Login' ? '012 345 678 or you@example.com' : 'you@example.com'}
               />
             </label>
             <label className="lg-field">
@@ -205,9 +278,7 @@ export function AuthExperience({
                 <button
                   type="button"
                   className="lg-forgot"
-                  onClick={() =>
-                    setInfo('Password reset by email is coming soon. For now, please contact the Meatigo team.')
-                  }
+                  onClick={() => setForgot(true)}
                 >
                   Forgot Password?
                 </button>
@@ -243,11 +314,23 @@ export function AuthExperience({
                   : 'Creating account…'
                 : mode === 'Login'
                   ? 'Login'
-                  : seller
-                    ? 'Create account and apply'
-                    : 'Create account'}
+                  : needsVerify && !verifyOpen
+                    ? 'Continue'
+                    : seller
+                      ? 'Create account and apply'
+                      : 'Create account'}
             </button>
           </form>
+          {!admin && config?.googleClientId && (
+            <GoogleSignIn
+              clientId={config.googleClientId}
+              onDone={(user) => {
+                onAuthenticated(user)
+                go(user.accountType)
+              }}
+              onError={setError}
+            />
+          )}
           {!admin && (
           <p className="lg-switch">
             {mode === 'Login' ? "Don't have an account?" : 'Already have an account?'}{' '}
@@ -256,9 +339,208 @@ export function AuthExperience({
             </button>
           </p>
           )}
+          </>
+          )}
         </div>
       </section>
     </main>
+  )
+}
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (options: { client_id: string; callback: (r: { credential: string }) => void }) => void
+          renderButton: (el: HTMLElement, options: Record<string, unknown>) => void
+        }
+      }
+    }
+  }
+}
+
+function GoogleSignIn({
+  clientId,
+  onDone,
+  onError,
+}: {
+  clientId: string
+  onDone: (user: AppUserView) => void
+  onError: (message: string) => void
+}) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffectLive(() => {
+    const render = () => {
+      if (!window.google || !box.current) return
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async (response) => {
+          const result = await googleLoginAction(response.credential)
+          if (result.ok) onDone(result.user)
+          else onError(result.message)
+        },
+      })
+      box.current.innerHTML = ''
+      window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', width: 340, text: 'continue_with' })
+    }
+    if (window.google) {
+      render()
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://accounts.google.com/gsi/client'
+    script.async = true
+    script.onload = render
+    document.head.appendChild(script)
+  }, [clientId])
+  return (
+    <div style={{ margin: '18px 0 4px', display: 'grid', justifyItems: 'center', gap: 10 }}>
+      <small style={{ color: '#7b6a6c' }}>or</small>
+      <div ref={box} />
+    </div>
+  )
+}
+
+function ForgotFlow({
+  defaultEmail,
+  telegramBot,
+  onBack,
+}: {
+  defaultEmail: string
+  telegramBot: string | null
+  onBack: () => void
+}) {
+  const [step, setStep] = useState<'email' | 'code' | 'done'>('email')
+  const [email, setEmail] = useState(defaultEmail)
+  const [error, setError] = useState('')
+  const [pending, startTransition] = useTransition()
+  const [showPassword, setShowPassword] = useState(false)
+  const sendCode = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError('')
+    startTransition(async () => {
+      const result = await forgotPasswordAction(email)
+      if (!result.ok) return setError(result.message)
+      setStep('code')
+    })
+  }
+  const reset = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    setError('')
+    startTransition(async () => {
+      const result = await resetPasswordAction(
+        email,
+        String(form.get('code') ?? ''),
+        String(form.get('password') ?? ''),
+      )
+      if (!result.ok) return setError(result.message)
+      setStep('done')
+    })
+  }
+  if (step === 'done')
+    return (
+      <>
+        <h2 className="lg-title">Password updated</h2>
+        <p className="lg-greet">You can now sign in with your new password.</p>
+        <button className="lg-submit" type="button" onClick={onBack}>
+          Back to login
+        </button>
+      </>
+    )
+  return (
+    <>
+      <h2 className="lg-title">Reset your password</h2>
+      <p className="lg-greet">
+        {step === 'email'
+          ? 'Enter your phone number or email and we will send you a 6-digit code.'
+          : 'We sent a 6-digit code to your Telegram or email. It works for 15 minutes.'}
+      </p>
+      {telegramBot ? (
+        <p className="lg-info">
+          No code in Telegram? First time only:{' '}
+          <a href={`https://t.me/${telegramBot}?start=reset`} target="_blank" rel="noreferrer">
+            <b>Open Telegram</b>
+          </a>
+          , tap Start and share your phone number. Meatigo links your Telegram, sends this code, and from then on every code
+          arrives by itself.
+        </p>
+      ) : (
+        <p className="lg-info">
+          Registered with only a phone number? Call or message Meatigo and an administrator will give you a new password.
+        </p>
+      )}
+      {step === 'email' ? (
+        <form key="email-step" onSubmit={sendCode}>
+          <label className="lg-field">
+            <span>Phone number or email</span>
+            <input
+              type="text"
+              required
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+            />
+          </label>
+          {error && (
+            <p className="lg-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="lg-submit" type="submit" disabled={pending}>
+            {pending ? 'Sending…' : 'Send code'}
+          </button>
+        </form>
+      ) : (
+        <form key="code-step" onSubmit={reset}>
+          <label className="lg-field">
+            <span>6-digit code</span>
+            <input name="code" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" placeholder="123456" />
+          </label>
+          <label className="lg-field">
+            <span>New password</span>
+            <div className="lg-pass">
+              <input
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+              />
+              <button
+                type="button"
+                className="lg-eye"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                <EyeIcon off={!showPassword} />
+              </button>
+            </div>
+          </label>
+          {error && (
+            <p className="lg-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="lg-submit" type="submit" disabled={pending}>
+            {pending ? 'Saving…' : 'Set new password'}
+          </button>
+          <p className="lg-switch">
+            <button type="button" onClick={() => setStep('email')}>
+              Send a new code
+            </button>
+          </p>
+        </form>
+      )}
+      <p className="lg-switch">
+        <button type="button" onClick={onBack}>
+          ← Back to login
+        </button>
+      </p>
+    </>
   )
 }
 
@@ -824,15 +1106,7 @@ function AdminPanel({ active, notify }: { active: string; notify: Notify }) {
         />
       </section>
     )
-  if (active === 'accounts')
-    return (
-      <ReviewQueue
-        title="Accounts and permissions"
-        text="Manage customer and seller access. Important changes require confirmation."
-        empty="No connected accounts"
-        actions={['View', 'Suspend', 'Reinstate']}
-      />
-    )
+  if (active === 'accounts') return <AdminAccountsLive />
   if (active === 'support')
     return (
       <ReviewQueue
@@ -1706,7 +1980,110 @@ function EyeIcon({ off }: { off: boolean }) {
   )
 }
 
-import { listAdminMembersAction, type AdminMember } from './admin-actions'
+import {
+  listAdminAccountsAction,
+  listAdminMembersAction,
+  resetAccountPasswordAction,
+  type AdminAccount,
+  type AdminMember,
+} from './admin-actions'
+
+function AdminAccountsLive() {
+  const [query, setQuery] = useState('')
+  const [rows, setRows] = useState<AdminAccount[] | null>(null)
+  const [error, setError] = useState('')
+  const [temp, setTemp] = useState<{ name: string; password: string } | null>(null)
+  const [busy, setBusy] = useState('')
+  const load = (q: string) => {
+    void listAdminAccountsAction(q).then((r) => {
+      if (r.ok) {
+        setRows(r.data)
+        setError('')
+      } else setError(r.message)
+    })
+  }
+  useEffectLive(() => {
+    load('')
+  }, [])
+  const reset = async (account: AdminAccount) => {
+    if (!window.confirm(`Give ${account.name} a new temporary password? Their old password will stop working.`)) return
+    setBusy(account.id)
+    const r = await resetAccountPasswordAction(account.id)
+    setBusy('')
+    if (r.ok) setTemp({ name: account.name, password: r.data.tempPassword })
+    else setError(r.message)
+  }
+  const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
+  return (
+    <section className="ws-panel">
+      <div className="ws-panel-head">
+        <div>
+          <h2>Accounts</h2>
+          <p>Find a customer or farmer by name, phone number or email. Give them a temporary password if they forgot theirs.</p>
+        </div>
+      </div>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          load(query)
+        }}
+        style={{ display: 'flex', gap: 8, margin: '0 0 16px' }}
+      >
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search name, phone or email"
+          aria-label="Search accounts"
+          style={{ flex: 1, padding: '10px 12px', border: '1px solid #eadfd3', borderRadius: 10 }}
+        />
+        <button className="primary" type="submit">
+          Search
+        </button>
+      </form>
+      {temp && (
+        <Notice title={`Temporary password for ${temp.name}`}>
+          <b style={{ fontSize: 22, letterSpacing: 2 }}>{temp.password}</b>
+          <br />
+          Tell them this password by phone or Telegram and ask them to sign in. It is shown only once.
+        </Notice>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {rows && rows.length === 0 && <EmptyState title="No accounts found" text="Try a different name, phone number or email." />}
+      {rows && rows.length > 0 && (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+            <thead>
+              <tr>
+                <th style={cell}>Name</th>
+                <th style={cell}>Phone</th>
+                <th style={cell}>Email</th>
+                <th style={cell}>Type</th>
+                <th style={cell}></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((a) => (
+                <tr key={a.id}>
+                  <td style={cell}>{a.name}</td>
+                  <td style={cell}>{a.phone ? `0${a.phone.slice(3)}` : '—'}</td>
+                  <td style={cell}>{a.email || '—'}</td>
+                  <td style={cell}>{a.role.charAt(0) + a.role.slice(1).toLowerCase()}</td>
+                  <td style={cell}>
+                    {a.role === 'CUSTOMER' || a.role === 'SELLER' ? (
+                      <button className="secondary" disabled={busy === a.id} onClick={() => void reset(a)}>
+                        {busy === a.id ? 'Working…' : 'New password'}
+                      </button>
+                    ) : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}
 
 function AdminMembersLive() {
   const [rows, setRows] = useState<AdminMember[] | null>(null)

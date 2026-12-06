@@ -4521,3 +4521,9 @@ body.auth-full .lg-page { min-height: 100vh; }
 .sc-card { border-radius: 20px; box-shadow: 0 14px 40px rgb(0 0 0 / 12%); }
 .sc-media { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; aspect-ratio: 4 / 3; background: #f3ebe4; }
 .sc-chip, .sc-float, .sc-body { display: none; }
+
+.lg-hint { display: block; margin-top: 6px; font-size: 14px; color: #7b6a6c; }
+.lg-hint a, .lg-info a { color: #800020; font-weight: 700; }
+.lg-verify { margin: 0 0 14px; }
+.lg-verify-btn { display: block; text-align: center; padding: 12px; border: 1.5px solid #800020; border-radius: 10px; color: #800020; font-weight: 700; text-decoration: none; }
+.lg-verify-btn:hover { background: rgb(128 0 32 / 7%); }

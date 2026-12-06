@@ -163,6 +163,32 @@ export type AdminMember = {
   freeDeliveriesUsed: number
 }
 
+export type AdminAccount = {
+  id: string
+  name: string
+  email: string
+  phone: string | null
+  role: 'CUSTOMER' | 'STAFF' | 'ADMIN' | 'SELLER'
+  isActive: boolean
+  createdAt: string
+}
+
+export async function listAdminAccountsAction(query: string): Promise<Result<AdminAccount[]>> {
+  try {
+    return { ok: true, data: await api<AdminAccount[]>('get', `/admin/users?q=${encodeURIComponent(query)}`) }
+  } catch (error) {
+    return fail(error, 'We could not load accounts.')
+  }
+}
+
+export async function resetAccountPasswordAction(id: string): Promise<Result<{ tempPassword: string }>> {
+  try {
+    return { ok: true, data: await api<{ tempPassword: string }>('post', `/admin/users/${id}/reset-password`) }
+  } catch (error) {
+    return fail(error, 'We could not reset that password.')
+  }
+}
+
 export async function listAdminMembersAction(): Promise<Result<AdminMember[]>> {
   try {
     return { ok: true, data: await api<AdminMember[]>('get', '/admin/memberships') }

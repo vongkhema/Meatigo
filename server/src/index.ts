@@ -44,6 +44,20 @@ const registerLimiter = rateLimit({
   legacyHeaders: false,
   message: tooMany,
 });
+const forgotLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: tooMany,
+});
+const resetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: tooMany,
+});
 const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 300,
@@ -53,6 +67,8 @@ const apiLimiter = rateLimit({
 });
 app.use("/api/v1/auth/login", loginLimiter);
 app.use("/api/v1/auth/register", registerLimiter);
+app.use("/api/v1/auth/forgot", forgotLimiter);
+app.use("/api/v1/auth/reset", resetLimiter);
 app.use("/api/v1", apiLimiter);
 
 app.get("/api/v1/health", async (_req, res) => {

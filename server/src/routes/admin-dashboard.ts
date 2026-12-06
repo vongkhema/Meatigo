@@ -1,5 +1,8 @@
 import { Router } from "express";
+import crypto from "node:crypto";
+import bcrypt from "bcrypt";
 import { z } from "zod";
+import { isPhoneOnlyEmail, normalizePhone } from "../lib/phone.js";
 import { prisma } from "../lib/prisma.js";
 import { authenticate, requireRole } from "../middleware/auth.js";
 
@@ -171,6 +174,54 @@ router.get("/memberships", async (_req, res) => {
       freeDeliveriesUsed: m.freeDeliveriesUsed,
     })),
   });
+});
+
+router.get("/users", async (req, res) => {
+  const q = String(req.query.q ?? "").trim();
+  const digits = q.replace(/\D/g, "");
+  const phone = digits.length >= 6 ? normalizePhone(q) : null;
+  const rows = await prisma.user.findMany({
+    where: q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { email: { contains: q.toLowerCase() } },
+            ...(phone ? [{ phone }] : digits.length >= 4 ? [{ phone: { contains: digits } }] : []),
+          ],
+        }
+      : undefined,
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
+  res.json({
+    success: true,
+    data: rows.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: isPhoneOnlyEmail(u.email) ? "" : u.email,
+      phone: u.phone,
+      role: u.role,
+      isActive: u.isActive,
+      createdAt: u.createdAt,
+    })),
+  });
+});
+
+// Gives a farmer or customer a temporary password (for people without email).
+// Only a full ADMIN can do this, and never for another admin or staff account.
+router.post("/users/:id/reset-password", async (req, res) => {
+  if (req.user?.role !== "ADMIN") {
+    return res.status(403).json({ success: false, error: { code: "FORBIDDEN", message: "Only an administrator can reset passwords" } });
+  }
+  const target = await prisma.user.findUnique({ where: { id: String(req.params.id) } });
+  if (!target) return res.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Account not found" } });
+  if (target.role === "ADMIN" || target.role === "STAFF") {
+    return res.status(403).json({ success: false, error: { code: "FORBIDDEN", message: "Admin and staff passwords cannot be reset here" } });
+  }
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const temp = Array.from({ length: 8 }, () => alphabet[crypto.randomInt(alphabet.length)]).join("");
+  await prisma.user.update({ where: { id: target.id }, data: { passwordHash: await bcrypt.hash(temp, 12) } });
+  res.json({ success: true, data: { tempPassword: temp } });
 });
 
 export default router;
