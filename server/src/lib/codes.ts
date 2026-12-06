@@ -14,7 +14,9 @@ export const resetCode = (user: { id: string; passwordHash: string }, window: nu
   sixDigits(`reset:${user.id}:${user.passwordHash}:${window}`);
 
 // Proves a phone number belongs to the person (delivered only by the Telegram bot).
-export const registerCode = (phone: string, window: number) => sixDigits(`register:${phone}:${window}`);
+// Hash random Telegram-delivered registration codes before storing them.
+export const verificationCodeHash = (phone: string, code: string) =>
+  crypto.createHmac("sha256", process.env.JWT_ACCESS_SECRET!).update(`phone-verification:${phone}:${code}`).digest("hex");
 
 export function codeMatches(expected: string, given: string) {
   const a = Buffer.from(expected);
