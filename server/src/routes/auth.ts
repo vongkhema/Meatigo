@@ -35,6 +35,35 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+const verificationRequired = () => process.env.REQUIRE_PHONE_VERIFICATION !== "false" && !!getBotUsername();
+
+const COMMON_PASSWORDS = new Set([
+  "12345678", "123456789", "1234567890", "11111111", "00000000", "87654321", "password", "password1",
+  "password123", "qwertyui", "qwerty123", "iloveyou", "abc12345", "12341234", "meatigo123", "meatigo1",
+]);
+function weakPassword(password: string) {
+  const p = password.toLowerCase();
+  return COMMON_PASSWORDS.has(p) || /^(.)\1+$/.test(p) || p === "12345678".slice(0, p.length);
+}
+const weakPasswordResponse = {
+  success: false,
+  error: { code: "WEAK_PASSWORD", message: "Please choose a stronger password (not 12345678 or the same character repeated)." },
+};
+
+// Lock an account for 15 minutes after 8 wrong passwords, whatever the IP address.
+const loginFails = new Map<string, { count: number; first: number }>();
+const LOGIN_LOCK_MS = 15 * 60 * 1000;
+const lockedOut = (key: string) => {
+  const f = loginFails.get(key);
+  return !!f && Date.now() - f.first < LOGIN_LOCK_MS && f.count >= 8;
+};
+function noteLoginFailure(key: string) {
+  const f = loginFails.get(key);
+  const now = Date.now();
+  if (!f || now - f.first >= LOGIN_LOCK_MS) loginFails.set(key, { count: 1, first: now });
+  else f.count += 1;
+}
+
 async function findByIdentifier(identifier: string) {
   const value = identifier.trim();
   if (value.includes("@")) {
@@ -79,6 +108,7 @@ router.post("/register", async (req, res) => {
     });
   }
   const { name, password } = parsed.data;
+  if (weakPassword(password)) return res.status(422).json(weakPasswordResponse);
   const rawPhone = (parsed.data.phone ?? "").trim();
   const phone = rawPhone ? normalizePhone(rawPhone) : null;
   if (rawPhone && !phone) {
@@ -87,8 +117,8 @@ router.post("/register", async (req, res) => {
       error: { code: "INVALID_PHONE", message: "Enter a valid Cambodian phone number, for example 012 345 678." },
     });
   }
-  // Only enforced while the Telegram bot is actually running, so sign-up never gets stuck.
-  const requireVerify = process.env.REQUIRE_PHONE_VERIFICATION === "true" && !!getBotUsername();
+  // ON by default whenever the Telegram bot is running (set REQUIRE_PHONE_VERIFICATION=false to turn off).
+  const requireVerify = verificationRequired();
   if (requireVerify) {
     const given = (parsed.data.phoneCode ?? "").trim();
     const okCode =
@@ -154,11 +184,25 @@ router.post("/login", async (req, res) => {
   };
   if (!parsed.success) return res.status(401).json(invalid);
 
+  const failKey = parsed.data.email.trim().toLowerCase().replace(/\s+/g, "");
+  if (lockedOut(failKey)) {
+    return res.status(429).json({
+      success: false,
+      error: { code: "TOO_MANY_REQUESTS", message: "Too many wrong passwords. Please wait 15 minutes, or use Forgot Password." },
+    });
+  }
   const user = await findByIdentifier(parsed.data.email);
-  if (!user || !user.isActive) return res.status(401).json(invalid);
+  if (!user || !user.isActive) {
+    noteLoginFailure(failKey);
+    return res.status(401).json(invalid);
+  }
 
   const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
-  if (!ok) return res.status(401).json(invalid);
+  if (!ok) {
+    noteLoginFailure(failKey);
+    return res.status(401).json(invalid);
+  }
+  loginFails.delete(failKey);
 
   // Admin accounts may only sign in through the admin portal, and the admin
   // portal accepts nothing else. Same generic error so nothing is revealed.
@@ -220,6 +264,7 @@ router.post("/reset", async (req, res) => {
       error: { code: "VALIDATION", message: "Enter the 6-digit code and a new password of at least 8 characters." },
     });
   }
+  if (weakPassword(parsed.data.password)) return res.status(422).json(weakPasswordResponse);
   const attemptKey = parsed.data.email.trim().toLowerCase().replace(/\s+/g, "");
   const now = Date.now();
   const tries = resetAttempts.get(attemptKey);
@@ -254,7 +299,7 @@ router.get("/config", (_req, res) => {
     data: {
       telegramBot: getBotUsername(),
       googleClientId: process.env.GOOGLE_CLIENT_ID || null,
-      requirePhoneVerification: process.env.REQUIRE_PHONE_VERIFICATION === "true" && !!getBotUsername(),
+      requirePhoneVerification: verificationRequired(),
     },
   });
 });
