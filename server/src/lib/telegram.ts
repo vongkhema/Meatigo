@@ -287,6 +287,9 @@ async function handleContact(message: any) {
   );
 }
 
+const SIGNUP_BUTTON = "🆕 Sign-up code";
+const RESET_BUTTON = "🔑 Forgot password code";
+
 async function handleVerificationUpdate(update: any) {
   const message = update.message;
 
@@ -295,21 +298,23 @@ async function handleVerificationUpdate(update: any) {
     return;
   }
 
-  const startMatch =
-    typeof message?.text === "string"
-      ? message.text.match(/^\/start(?:@\w+)?\s+(reset|register)\b/)
-      : null;
+  const text: string = typeof message?.text === "string" ? message.text : "";
+  const startMatch = text.match(/^\/start(?:@\w+)?\s+(reset|register)\b/);
+  const pickedRegister = text.includes(SIGNUP_BUTTON);
+  const pickedReset = text.includes(RESET_BUTTON);
 
-  if (startMatch) {
-    purposes.set(
-      String(message.chat.id),
-      startMatch[1] as "reset" | "register",
-    );
+  if (startMatch || pickedRegister || pickedReset) {
+    const purpose: "reset" | "register" = startMatch
+      ? (startMatch[1] as "reset" | "register")
+      : pickedRegister
+        ? "register"
+        : "reset";
+    purposes.set(String(message.chat.id), purpose);
 
     await call(verificationToken()!, "sendMessage", {
       chat_id: message.chat.id,
       text:
-        startMatch[1] === "register"
+        purpose === "register"
           ? "Welcome to Meatigo! Tap the button below to share your phone number and I will send your sign-up code."
           : "Meatigo password help. Tap the button below to share your phone number and I will send your reset code.",
       reply_markup: askForPhone,
@@ -318,11 +323,14 @@ async function handleVerificationUpdate(update: any) {
     return;
   }
 
-  if (message?.text && /^\/(start|id)(?:@\w+)?\b/.test(message.text)) {
+  if (text && /^\/(start|id)(?:@\w+)?\b/.test(text)) {
     await call(verificationToken()!, "sendMessage", {
       chat_id: message.chat.id,
-      text:
-        "Welcome to Meatigo Phone Verification!\n\nFor registration, send /start register.\nFor password reset, send /start reset.",
+      text: "Welcome to Meatigo! What do you need?",
+      reply_markup: {
+        keyboard: [[{ text: SIGNUP_BUTTON }], [{ text: RESET_BUTTON }]],
+        resize_keyboard: true,
+      },
     });
   }
 }
