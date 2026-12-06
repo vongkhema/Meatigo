@@ -29,6 +29,13 @@ const subscribeSchema = z.object({
 });
 
 router.post("/subscribe", async (req, res) => {
+  // Admin and staff accounts run the shop; they cannot buy or join memberships.
+  if (req.user!.role === "ADMIN" || req.user!.role === "STAFF") {
+    return res.status(403).json({
+      success: false,
+      error: { code: "FORBIDDEN", message: "Admin and staff accounts cannot join a membership." },
+    });
+  }
   const parsed = subscribeSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(422).json({
@@ -63,6 +70,19 @@ router.post("/subscribe", async (req, res) => {
     },
   });
   res.status(201).json({ success: true, data: { orderNo: order.orderNo } });
+});
+
+// Ends the customer's own membership now. There is no automatic billing, so nothing else to stop.
+router.post("/cancel", async (req, res) => {
+  const m = await getActiveMembership(prisma, req.user!.id);
+  if (!m) {
+    return res.status(404).json({
+      success: false,
+      error: { code: "NOT_FOUND", message: "You do not have an active membership." },
+    });
+  }
+  await prisma.membership.update({ where: { userId: req.user!.id }, data: { expiresAt: new Date() } });
+  res.json({ success: true, data: { tier: null } });
 });
 
 export default router;

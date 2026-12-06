@@ -196,3 +196,15 @@ export async function listAdminMembersAction(): Promise<Result<AdminMember[]>> {
     return fail(error, 'We could not load memberships.')
   }
 }
+
+export async function manageMembershipAction(
+  id: string,
+  action: 'cancel' | 'extend',
+  days?: number,
+): Promise<Result<{ id: string; expiresAt: string }>> {
+  try {
+    return { ok: true, data: await api<{ id: string; expiresAt: string }>('post', `/admin/memberships/${id}/manage`, { action, days }) }
+  } catch (error) {
+    return fail(error, 'We could not update that membership.')
+  }
+}

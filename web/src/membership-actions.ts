@@ -33,3 +33,12 @@ export async function subscribeMembershipAction(
     return fail(error, 'Please sign in first, then choose a plan.')
   }
 }
+
+export async function cancelMembershipAction(): Promise<MarketplaceResult<{ tier: null }>> {
+  try {
+    const data = await api<{ tier: null }>('post', '/membership/cancel')
+    return { ok: true, data }
+  } catch (error) {
+    return fail(error, 'We could not cancel your membership.')
+  }
+}

@@ -176,6 +176,28 @@ router.get("/memberships", async (_req, res) => {
   });
 });
 
+// Admin-only: end a membership now, or add days to it.
+const memberSchema = z.object({
+  action: z.enum(["cancel", "extend"]),
+  days: z.number().int().min(1).max(366).optional(),
+});
+
+router.post("/memberships/:id/manage", requireRole("ADMIN"), async (req, res) => {
+  const parsed = memberSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(422).json({ success: false, error: { code: "VALIDATION_ERROR", message: "Invalid request" } });
+  }
+  const m = await prisma.membership.findUnique({ where: { id: String(req.params.id) } });
+  if (!m) return res.status(404).json({ success: false, error: { code: "NOT_FOUND", message: "Membership not found" } });
+  const now = new Date();
+  const expiresAt =
+    parsed.data.action === "cancel"
+      ? now
+      : new Date(Math.max(m.expiresAt.getTime(), now.getTime()) + (parsed.data.days ?? 30) * 86400000);
+  await prisma.membership.update({ where: { id: m.id }, data: { expiresAt } });
+  res.json({ success: true, data: { id: m.id, expiresAt } });
+});
+
 router.get("/users", async (req, res) => {
   const q = String(req.query.q ?? "").trim();
   const digits = q.replace(/\D/g, "");

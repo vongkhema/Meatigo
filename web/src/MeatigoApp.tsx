@@ -18,7 +18,7 @@ import {
   type ReviewView,
 } from './marketplace-actions'
 import KhqrPayment from './KhqrPayment'
-import { myMembershipAction, subscribeMembershipAction } from './membership-actions'
+import { cancelMembershipAction, myMembershipAction, subscribeMembershipAction } from './membership-actions'
 
 const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
 const tigerPrawns = '/imports/images-1.jpg'
@@ -1205,6 +1205,25 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
   const emptyForm = { fullName: '', email: '', phone: '', address: '' }
   const [annual, setAnnual] = useState(false)
   const [currentTier, setCurrentTier] = useState(tier)
+  const [expiresAt, setExpiresAt] = useState('')
+  const [cancelMsg, setCancelMsg] = useState('')
+  useEffect(() => {
+    setCurrentTier(tier)
+    if (!tier) return setExpiresAt('')
+    void myMembershipAction().then((r) => {
+      if (r.ok && r.data.expiresAt) setExpiresAt(r.data.expiresAt)
+    })
+  }, [tier])
+  const cancelPlan = async () => {
+    if (!window.confirm('Cancel your membership now? You will lose your discount.')) return
+    const r = await cancelMembershipAction()
+    if (!r.ok) return setCancelMsg(r.message)
+    setCurrentTier('')
+    setTier?.('')
+    setExpiresAt('')
+    localStorage.removeItem('meatigo-tier')
+    setCancelMsg('Your membership has been cancelled.')
+  }
   const [payOrder, setPayOrder] = useState('')
   const [selectedPlan, setSelectedPlan] = useState<SelectedPlan | null>(null)
   const [form, setForm] = useState(emptyForm)
@@ -1279,6 +1298,16 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
             Annual <small>Save 15%</small>
           </button>
         </div>
+        {currentTier && (
+          <div className="member-bar">
+            <span>
+              Your plan: <strong>{currentTier}</strong>
+              {expiresAt && <> · expires {new Date(expiresAt).toLocaleDateString()}</>}
+            </span>
+            <button onClick={() => void cancelPlan()}>Cancel membership</button>
+          </div>
+        )}
+        {cancelMsg && <p className="member-note" role="status">{cancelMsg}</p>}
         <div className="plan-grid">
           {plans.map((plan) => (
             <div className={`plan ${plan.name === 'Silver' ? 'popular' : ''}`} key={plan.name}>
@@ -1303,7 +1332,7 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
                 className={currentTier === plan.name ? 'secondary' : 'primary'}
                 onClick={() => openModal(plan.name, plan.monthlyPrice, plan.annualPrice)}
               >
-                {currentTier === plan.name ? 'Current Plan' : `Join ${plan.name}`}
+                {currentTier === plan.name ? 'Renew plan' : currentTier ? `Switch to ${plan.name}` : `Join ${plan.name}`}
               </button>
             </div>
           ))}
@@ -2658,13 +2687,6 @@ function MarketplacePage({
   if (slug === 'membership')
     return (
       <main className="page-main">
-        <div className="page-hero">
-          <div className="shell">
-            <span>MEATIGO MEMBERS</span>
-            <h1>More local food. More savings.</h1>
-            <p>Membership discounts apply automatically in your cart.</p>
-          </div>
-        </div>
         <Membership tier={tier} setTier={setTier} />
       </main>
     )

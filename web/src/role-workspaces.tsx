@@ -1330,6 +1330,7 @@ import { useEffect as useEffectLive } from 'react'
 import {
   getAdminStatsAction,
   listAdminOrdersAction,
+  manageMembershipAction,
   updateOrderStatusAction,
   type AdminOrder,
   type AdminStats,
@@ -2100,6 +2101,17 @@ function AdminMembersLive() {
     }
   }, [])
   const cell = { padding: '10px 12px', textAlign: 'left' as const, borderBottom: '1px solid #eadfd3' }
+  const manage = async (id: string, action: 'cancel' | 'extend') => {
+    if (action === 'cancel' && !window.confirm('End this membership now?')) return
+    const r = await manageMembershipAction(id, action, 30)
+    if (!r.ok) return setError(r.message)
+    setError('')
+    setRows((list) =>
+      (list ?? []).map((m) =>
+        m.id === id ? { ...m, expiresAt: r.data.expiresAt, active: new Date(r.data.expiresAt) > new Date() } : m,
+      ),
+    )
+  }
   const label = (tier: string) => tier.charAt(0) + tier.slice(1).toLowerCase()
   return (
     <section className="ws-panel">
@@ -2124,6 +2136,7 @@ function AdminMembersLive() {
                 <th style={cell}>Expires</th>
                 <th style={cell}>Free deliveries used</th>
                 <th style={cell}>Status</th>
+                <th style={cell}>Manage</th>
               </tr>
             </thead>
             <tbody>
@@ -2140,6 +2153,10 @@ function AdminMembersLive() {
                   <td style={cell}>{m.freeDeliveriesUsed}</td>
                   <td style={cell}>
                     <Badge tone={m.active ? 'success' : 'warning'}>{m.active ? 'Active' : 'Expired'}</Badge>
+                  </td>
+                  <td style={cell}>
+                    <button onClick={() => void manage(m.id, 'extend')}>+30 days</button>{' '}
+                    {m.active && <button onClick={() => void manage(m.id, 'cancel')}>End now</button>}
                   </td>
                 </tr>
               ))}

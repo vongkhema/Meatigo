@@ -97,63 +97,67 @@ export default function KhqrPayment({
 
   return (
     <main className="page-main">
-      <div className="page-hero">
-        <div className="shell">
-          <h1>Pay with ABA (KHQR)</h1>
-          <p>Order {orderNo}</p>
-        </div>
-      </div>
-      <section className="shell">
-        <div className="panel" style={{ maxWidth: 440, margin: '0 auto', textAlign: 'center' }}>
-          {loading && <p>Creating your KHQR code…</p>}
-          {error && (
-            <p className="checkout-global-error" role="alert">
-              {error}
-            </p>
-          )}
-          {qr && !loading && (
-            <>
-              <h2>
+      <section className="shell" style={{ paddingTop: 32, paddingBottom: 60 }}>
+        <div className="pay-card">
+          <div className="pay-head">
+            <small>Pay with ABA (KHQR) · Order {orderNo}</small>
+            {qr && !loading ? (
+              <strong>
                 ${qr.amount.toFixed(2)} {qr.currency}
-              </h2>
-              <p>{qr.merchantName}</p>
-              {expired ? (
-                <>
+              </strong>
+            ) : (
+              <strong>Payment</strong>
+            )}
+          </div>
+          <div className="pay-body">
+            {loading && <p>Creating your KHQR code…</p>}
+            {error && (
+              <p className="checkout-global-error" role="alert">
+                {error}
+              </p>
+            )}
+            {qr && !loading && (
+              <>
+                <p style={{ margin: '0 0 12px', fontWeight: 700 }}>{qr.merchantName}</p>
+                {expired ? (
                   <p>This QR code has expired.</p>
-                  <button className="primary" onClick={() => void loadQr()}>
-                    Create a new QR code
-                  </button>
-                </>
-              ) : (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qr.qrImage} alt="KHQR payment code" width={260} height={260} />
-                  <p>
-                    Open the <strong>ABA Mobile</strong> app, tap <strong>Scan</strong>, and scan
-                    this code.
-                  </p>
-                  <p>
-                    Expires in {minutes}:{seconds}
-                  </p>
-                  {submitted ? (
-                    <p>Thanks! We are waiting for the payment to be confirmed…</p>
-                  ) : (
-                    <button className="primary" onClick={() => void claim()}>
-                      I have paid
-                    </button>
-                  )}
-                  {qr.simulation && (
-                    <p style={{ marginTop: 16 }}>
-                      <button onClick={() => void simulate()}>Demo: simulate bank payment</button>
+                ) : (
+                  <>
+                    <img src={qr.qrImage} alt="KHQR payment code" width={240} height={240} />
+                    <div className="pay-timer">
+                      Expires in {minutes}:{seconds}
+                    </div>
+                    <p className="pay-help">
+                      Open the <strong>ABA Mobile</strong> app, tap <strong>Scan</strong>, and scan this code.
                     </p>
-                  )}
-                </>
-              )}
-            </>
-          )}
-          <p style={{ marginTop: 16 }}>
-            <button onClick={onBack}>Back to checkout</button>
-          </p>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+          <div className="pay-actions">
+            {qr && !loading && expired && (
+              <button className="primary" onClick={() => void loadQr()}>
+                Create a new QR code
+              </button>
+            )}
+            {qr && !loading && !expired &&
+              (submitted ? (
+                <p className="pay-wait">Thanks! We are waiting for the payment to be confirmed…</p>
+              ) : (
+                <button className="primary" onClick={() => void claim()}>
+                  I have paid
+                </button>
+              ))}
+            {qr?.simulation && !expired && (
+              <button className="pay-link" onClick={() => void simulate()}>
+                Demo: simulate bank payment
+              </button>
+            )}
+            <button className="pay-link" onClick={onBack}>
+              Back to checkout
+            </button>
+          </div>
         </div>
       </section>
     </main>
