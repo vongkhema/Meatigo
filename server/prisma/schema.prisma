@@ -43,19 +43,19 @@ enum PaymentStatus {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  phone        String?  @unique
-  telegramChatId String? @unique
-  name         String
-  passwordHash String
-  role         Role     @default(CUSTOMER)
-  isActive     Boolean  @default(true)
-  orders       Order[]
-  membership   Membership?
-  farm         Farm?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String      @id @default(uuid())
+  email          String      @unique
+  phone          String?     @unique
+  telegramChatId String?     @unique
+  name           String
+  passwordHash   String
+  role           Role        @default(CUSTOMER)
+  isActive       Boolean     @default(true)
+  orders         Order[]
+  membership     Membership?
+  farm           Farm?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 }
 
 model Category {
@@ -67,14 +67,14 @@ model Category {
 }
 
 model Farm {
-  id         String    @id @default(uuid())
-  name       String    @unique
-  location   String    @default("")
-  province   String    @default("")
-  sellerType String    @default("")
+  id         String     @id @default(uuid())
+  name       String     @unique
+  location   String     @default("")
+  province   String     @default("")
+  sellerType String     @default("")
   products   Product[]
-  ownerId    String?   @unique
-  owner      User?     @relation(fields: [ownerId], references: [id])
+  ownerId    String?    @unique
+  owner      User?      @relation(fields: [ownerId], references: [id])
   status     FarmStatus @default(APPROVED)
 }
 
@@ -195,4 +195,19 @@ enum FarmStatus {
   APPROVED
   REJECTED
   SUSPENDED
+}
+
+model PhoneVerification {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phoneNumber     String    @map("phone_number")
+  telegramId      String?   @map("telegram_id")
+  otpHash         String?   @map("otp_hash")
+  otpExpiresAt    DateTime? @map("otp_expires_at") @db.Timestamptz(6)
+  attempts        Int?      @default(0)
+  contactVerified Boolean?  @default(false) @map("contact_verified")
+  verified        Boolean?  @default(false)
+  createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([phoneNumber], map: "idx_phone_verifications_phone")
+  @@map("phone_verifications")
 }

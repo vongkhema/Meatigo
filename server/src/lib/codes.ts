@@ -23,3 +23,13 @@ export function codeMatches(expected: string, given: string) {
 }
 
 export const acceptableWindows = () => [currentWindow(), currentWindow() - 1];
+
+// Registration OTP: random six-digit code, stored as an HMAC hash.
+export const generateRegistrationCode = () =>
+  String(crypto.randomInt(100000, 1000000));
+
+export const hashRegistrationCode = (phone: string, code: string) =>
+  crypto
+    .createHmac("sha256", process.env.JWT_ACCESS_SECRET!)
+    .update(`register:${phone}:${code}`)
+    .digest("hex");
