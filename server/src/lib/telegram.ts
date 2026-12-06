@@ -1,6 +1,7 @@
+import crypto from "node:crypto";
 import { prisma } from "./prisma.js";
 import { markPaymentPaid } from "./payments.js";
-import { currentWindow, registerCode, resetCode } from "./codes.js";
+import { currentWindow, resetCode, verificationCodeHash } from "./codes.js";
 import { normalizePhone } from "./phone.js";
 
 // Telegram bot for the Meatigo admin:
@@ -66,8 +67,33 @@ async function handleContact(message: any) {
       await reply("This phone number already has a Meatigo account. Go to the website and log in, or use Forgot Password.");
       return;
     }
+    const cooldownSince = new Date(Date.now() - 60_000);
+    const recentCode = await prisma.phoneVerification.findFirst({
+      where: { phone, createdAt: { gte: cooldownSince }, usedAt: null },
+      select: { id: true },
+    });
+    if (recentCode) {
+      await reply("A code was sent recently. Please wait 60 seconds before requesting another one.");
+      return;
+    }
+
+    await prisma.phoneVerification.updateMany({
+      where: { phone, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+
+    const code = String(crypto.randomInt(100000, 1_000_000));
+    await prisma.phoneVerification.create({
+      data: {
+        phone,
+        telegramChatId: String(chatId),
+        codeHash: verificationCodeHash(phone, code),
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      },
+    });
+
     await reply(
-      `Your Meatigo sign-up code is:\n\n${registerCode(phone, currentWindow())}\n\nType it on the sign-up page. It works for 15 minutes.`,
+      `Your Meatigo sign-up code is:\n\n${code}\n\nIt expires in 15 minutes and can only be used once. Do not share it with anyone.`,
     );
     return;
   }
