@@ -11,8 +11,8 @@ import {
   acceptableWindows,
   codeMatches,
   currentWindow,
-  registerCode,
   resetCode,
+  verificationCodeHash,
 } from "../lib/codes.js";
 import { getBotUsername, sendTelegram } from "../lib/telegram.js";
 import { PHONE_EMAIL_DOMAIN, isPhoneOnlyEmail, normalizePhone } from "../lib/phone.js";
@@ -117,18 +117,41 @@ router.post("/register", async (req, res) => {
       error: { code: "INVALID_PHONE", message: "Enter a valid Cambodian phone number, for example 012 345 678." },
     });
   }
-  // ON by default whenever the Telegram bot is running (set REQUIRE_PHONE_VERIFICATION=false to turn off).
+  // Require a live Telegram-issued code whenever phone verification is enabled.
   const requireVerify = verificationRequired();
+  let verificationId: string | null = null;
   if (requireVerify) {
     const given = (parsed.data.phoneCode ?? "").trim();
-    const okCode =
-      !!phone && /^\d{6}$/.test(given) && acceptableWindows().some((w) => codeMatches(registerCode(phone, w), given));
-    if (!okCode) {
+    const verification = phone && /^\d{6}$/.test(given)
+      ? await prisma.phoneVerification.findFirst({
+          where: { phone, usedAt: null, expiresAt: { gt: new Date() } },
+          orderBy: { createdAt: "desc" },
+        })
+      : null;
+
+    if (!verification) {
       return res.status(422).json({
         success: false,
-        error: { code: "PHONE_NOT_VERIFIED", message: "Verify your phone number first: get the 6-digit code from the Meatigo Telegram bot." },
+        error: { code: "PHONE_NOT_VERIFIED", message: "Get a new 6-digit code from the Meatigo Telegram bot. Codes expire after 15 minutes." },
       });
     }
+    if (verification.attempts >= 5) {
+      return res.status(429).json({
+        success: false,
+        error: { code: "TOO_MANY_CODE_ATTEMPTS", message: "Too many incorrect codes. Open the Telegram bot and request a new code." },
+      });
+    }
+    if (!codeMatches(verification.codeHash, verificationCodeHash(phone!, given))) {
+      await prisma.phoneVerification.update({
+        where: { id: verification.id },
+        data: { attempts: { increment: 1 } },
+      });
+      return res.status(422).json({
+        success: false,
+        error: { code: "PHONE_NOT_VERIFIED", message: "That code is incorrect. Please check Telegram and try again." },
+      });
+    }
+    verificationId = verification.id;
   }
   const realEmail = (parsed.data.email ?? "").trim().toLowerCase();
   if (!realEmail && !phone) {
@@ -152,6 +175,26 @@ router.post("/register", async (req, res) => {
       success: false,
       error: { code: "PHONE_TAKEN", message: "This phone number is already registered" },
     });
+  }
+
+  // Consume the code atomically so it cannot be replayed or used by two registrations.
+  if (verificationId) {
+    const consumed = await prisma.phoneVerification.updateMany({
+      where: {
+        id: verificationId,
+        phone: phone!,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+        attempts: { lt: 5 },
+      },
+      data: { usedAt: new Date() },
+    });
+    if (consumed.count !== 1) {
+      return res.status(422).json({
+        success: false,
+        error: { code: "PHONE_NOT_VERIFIED", message: "That code has expired or was already used. Request a new code in Telegram." },
+      });
+    }
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
