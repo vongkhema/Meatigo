@@ -4592,3 +4592,45 @@ body, .app { background: #fff; }
 .membership .plan ul { order: 4; flex: none; margin: 22px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); gap: 12px; min-height: 0; }
 .membership .plan li { font-size: 15px; line-height: 1.4; }
 @media (max-width: 860px) { .membership .plan, .membership .plan.popular { min-height: 0; } }
+
+/* ===== Dark mode: wine-tinted dark, one red everywhere, white logo ===== */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1a0e12; --surface: #26151b; --surface-2: #301c23; --dline: #44272f;
+  --ink: #f6eeee; --ink-900: #f6eeee; --muted: #b9a7ab; --ink-500: #b9a7ab;
+  --red-d: #d63f5e;
+  --brand: var(--red-d); --brand-dark: #b9334f; --burgundy-500: var(--red-d); --cherry: var(--red-d);
+  --cream: var(--bg); --cream-50: var(--bg); --cream-100: var(--surface); --cream-200: var(--dline);
+  --mist: var(--surface); --line: var(--dline); --burgundy-100: var(--surface-2); --card-shadow: none;
+}
+html[data-theme='dark'] body, html[data-theme='dark'] .app, html[data-theme='dark'] main, html[data-theme='dark'] .hero,
+html[data-theme='dark'] .membership, html[data-theme='dark'] .page-hero, html[data-theme='dark'] .lg-page, html[data-theme='dark'] .lg-card,
+html[data-theme='dark'] .section, html[data-theme='dark'] .sh, html[data-theme='dark'] .sh.scrolled, html[data-theme='dark'] .sh-search { background: var(--bg); color: var(--ink); }
+html[data-theme='dark'] .sh, html[data-theme='dark'] .sh.scrolled, html[data-theme='dark'] .hero, html[data-theme='dark'] .sh-search { border-color: var(--dline); }
+html[data-theme='dark'] .sh-bar { background: transparent; }
+html[data-theme='dark'] .product-card, html[data-theme='dark'] .category-card, html[data-theme='dark'] .farmer-card, html[data-theme='dark'] .plan,
+html[data-theme='dark'] .panel, html[data-theme='dark'] .contact-cards > div, html[data-theme='dark'] .pay-card, html[data-theme='dark'] .member-bar,
+html[data-theme='dark'] .sc-card, html[data-theme='dark'] .ws-panel, html[data-theme='dark'] .membership .plan, html[data-theme='dark'] .sh-drop,
+html[data-theme='dark'] .membership-modal, html[data-theme='dark'] .billing-toggle, html[data-theme='dark'] .search-wrap input { background: var(--surface); border-color: var(--dline); color: var(--ink); }
+html[data-theme='dark'] input, html[data-theme='dark'] select, html[data-theme='dark'] textarea, html[data-theme='dark'] .lg-field input { background: var(--surface); color: var(--ink); border-color: #5a3640; }
+html[data-theme='dark'] input::placeholder { color: #8e7b80; }
+html[data-theme='dark'] h1, html[data-theme='dark'] h2, html[data-theme='dark'] h3, html[data-theme='dark'] h4, html[data-theme='dark'] strong, html[data-theme='dark'] label,
+html[data-theme='dark'] .lg-title, html[data-theme='dark'] .lg-field > span, html[data-theme='dark'] .lg-check, html[data-theme='dark'] .sc-name,
+html[data-theme='dark'] .sh-nav button, html[data-theme='dark'] .sh-nav a, html[data-theme='dark'] .sh-icon, html[data-theme='dark'] .sh-cart, html[data-theme='dark'] .sh-total,
+html[data-theme='dark'] .plan-price strong, html[data-theme='dark'] .membership .plan-price strong { color: var(--ink); }
+html[data-theme='dark'] p, html[data-theme='dark'] small, html[data-theme='dark'] .lg-greet, html[data-theme='dark'] .lg-switch, html[data-theme='dark'] .sc-origin { color: var(--muted); }
+html[data-theme='dark'] .hero h1 span, html[data-theme='dark'] .lg-back, html[data-theme='dark'] .lg-forgot, html[data-theme='dark'] .lg-switch button, html[data-theme='dark'] .lg-hint a,
+html[data-theme='dark'] .plan li svg, html[data-theme='dark'] .sh-nav .active, html[data-theme='dark'] .sh-nav button[aria-current='page'] { color: var(--red-d); }
+html[data-theme='dark'] .primary, html[data-theme='dark'] .lg-submit, html[data-theme='dark'] .billing-toggle .active { background: var(--red-d); color: #fff; }
+html[data-theme='dark'] .primary:hover { background: var(--brand-dark); }
+html[data-theme='dark'] .secondary, html[data-theme='dark'] .membership .plan > .secondary, html[data-theme='dark'] .hero .secondary { background: transparent; color: var(--red-d); border-color: var(--red-d); }
+html[data-theme='dark'] .lg-aside { background: #3a1621; }
+html[data-theme='dark'] .lg-error { background: #3d1a20; color: #ffb4ab; }
+html[data-theme='dark'] .lg-info, html[data-theme='dark'] .lg-hint { background: var(--surface-2); color: #e9d9b0; }
+html[data-theme='dark'] footer { background: #120a0d; }
+/* Logo turns white so it reads on dark, no white box */
+html[data-theme='dark'] .brand-img { filter: invert(1) hue-rotate(180deg) saturate(1.4) brightness(1.1); }
+html[data-theme='dark'] .lg-logo { background: transparent; }
+html[data-theme='dark'] .pay-body img { background: #fff; }
+html[data-theme='dark'] .pay-timer, html[data-theme='dark'] .pay-wait { background: var(--surface-2); color: var(--ink); }
+html[data-theme='dark'] .pay-link, html[data-theme='dark'] .member-bar button { color: var(--red-d); border-color: var(--red-d); }
