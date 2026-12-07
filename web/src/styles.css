@@ -4634,3 +4634,51 @@ html[data-theme='dark'] .lg-logo { background: transparent; }
 html[data-theme='dark'] .pay-body img { background: #fff; }
 html[data-theme='dark'] .pay-timer, html[data-theme='dark'] .pay-wait { background: var(--surface-2); color: var(--ink); }
 html[data-theme='dark'] .pay-link, html[data-theme='dark'] .member-bar button { color: var(--red-d); border-color: var(--red-d); }
+html[data-theme='dark'] .trust, html[data-theme='dark'] .collection-tools, html[data-theme='dark'] .review-form-card, html[data-theme='dark'] .review-empty,
+html[data-theme='dark'] .add-btn, html[data-theme='dark'] .page-main, html[data-theme='dark'] .filter-chip, html[data-theme='dark'] .chip { background: var(--surface); color: var(--ink); border-color: var(--dline); }
+html[data-theme='dark'] .trust { background: var(--bg); }
+html[data-theme='dark'] .trust strong { color: var(--ink); }
+html[data-theme='dark'] .add-btn { color: var(--red-d); border-color: var(--red-d); background: transparent; }
+
+/* Farmers / seller pages used their own green palette: bring them onto the Meatigo colours, both modes */
+html[data-theme='light'] .sx { --ink: #1c1e21; --paper: #ffffff; --mist: #f6f6f6; --line: #e6e6e6; --muted: #65676b; --paddy: #800020; --paddy-d: #690019; --lotus: #800020; }
+html[data-theme='dark'] .sx { --ink: #f6eeee; --paper: #1a0e12; --mist: #26151b; --line: #44272f; --muted: #b9a7ab; --paddy: #d63f5e; --paddy-d: #e5607b; --lotus: #d63f5e; }
+html[data-theme='dark'] .sx .page-hero, html[data-theme='dark'] .sx .section { background: var(--bg); }
+html[data-theme='dark'] .sx h1, html[data-theme='dark'] .sx h2, html[data-theme='dark'] .sx h3, html[data-theme='dark'] .sx strong { color: var(--ink); }
+html[data-theme='dark'] .sx-primary, html[data-theme='dark'] .sx .primary { color: #fff; }
+html[data-theme='dark'] .farmer-card strong, html[data-theme='dark'] .farmer-card h3 { color: var(--ink); }
+html[data-theme='dark'] .farmer-card span { color: var(--muted); }
+/* Category chips, filter bar, card badges */
+html[data-theme='dark'] .quick-filters button { background: var(--surface); color: var(--ink); border: 1px solid var(--dline); }
+html[data-theme='dark'] .quick-filters button.on { background: var(--red-d); border-color: var(--red-d); color: #fff; }
+html[data-theme='dark'] .collection-tools select, html[data-theme='dark'] .collection-layout select { background: var(--surface); color: var(--ink); border-color: #5a3640; }
+html[data-theme='dark'] .seller-type-badge { background: var(--surface-2); color: #f0a0b0; }
+html[data-theme='dark'] .farmer-card img, html[data-theme='dark'] .product-image { background: #fff; }
+html[data-theme='dark'] main.page-main, html[data-theme='dark'] .page-main.sx { background: var(--bg); }
+/* Cart drawer, checkout and other panels in dark mode */
+html[data-theme='dark'] .drawer, html[data-theme='dark'] .drawer-head, html[data-theme='dark'] .cart-content, html[data-theme='dark'] .cart-items, html[data-theme='dark'] .drawer-foot, html[data-theme='dark'] .cart-summary { background: var(--surface); color: var(--ink); border-color: var(--dline); }
+html[data-theme='dark'] .drawer-head small, html[data-theme='dark'] .drawer-head h2, html[data-theme='dark'] .drawer-head p { color: var(--muted); }
+html[data-theme='dark'] .drawer-head h2, html[data-theme='dark'] .cart-item h4, html[data-theme='dark'] .cart-item strong { color: var(--ink); }
+html[data-theme='dark'] .delivery-progress { background: var(--surface-2); color: var(--ink); }
+html[data-theme='dark'] .delivery-progress .track { background: #4b3037; }
+html[data-theme='dark'] .cart-item, html[data-theme='dark'] .cart-controls, html[data-theme='dark'] .cart-controls button, html[data-theme='dark'] .cart-controls span { border-color: var(--dline); color: var(--ink); background: transparent; }
+html[data-theme='dark'] .drawer button:not(.primary), html[data-theme='dark'] .remove { color: var(--muted); }
+html[data-theme='dark'] .drawer a, html[data-theme='dark'] .drawer .link { color: var(--red-d); }
+html[data-theme='dark'] .empty-icon { background: var(--surface-2); color: var(--red-d); }
+html[data-theme='dark'] .checkout-card, html[data-theme='dark'] .checkout-summary, html[data-theme='dark'] .order-card, html[data-theme='dark'] .summary-card, html[data-theme='dark'] .checkout-form, html[data-theme='dark'] .option-card, html[data-theme='dark'] .pay-option { background: var(--surface); color: var(--ink); border-color: var(--dline); }
+/* Logged-in dashboards (customer / seller / admin) in dark mode */
+html[data-theme='dark'] .ws-shell, html[data-theme='dark'] .ws-auth-page, html[data-theme='dark'] .ws-main { background: var(--bg); color: var(--ink); }
+html[data-theme='dark'] .ws-sidebar { background: #120a0d; }
+html[data-theme='dark'] .ws-panel, html[data-theme='dark'] .ws-empty, html[data-theme='dark'] .ws-steps > div.current, html[data-theme='dark'] .ws-track-search input, html[data-theme='dark'] .ws-order-flow span, html[data-theme='dark'] .ws-stat, html[data-theme='dark'] .ws-card { background: var(--surface); color: var(--ink); border-color: var(--dline); }
+html[data-theme='dark'] .ws-badge { background: var(--surface-2); color: var(--ink); }
+html[data-theme='dark'] .ws-badge.ws-success { background: #1e3a2a; color: #9be3b4; }
+html[data-theme='dark'] .ws-badge.ws-warning { background: #3d3217; color: #f0d27a; }
+html[data-theme='dark'] .ws-badge.ws-danger { background: #43202a; color: #ffa7b6; }
+html[data-theme='dark'] .ws-badge.ws-info { background: #1b2f3a; color: #9cd2e6; }
+html[data-theme='dark'] .ws-notice { background: var(--surface-2); color: var(--ink); border-color: var(--dline); }
+html[data-theme='dark'] .ws-notice.ws-warning { background: #3d3217; }
+html[data-theme='dark'] .ws-notice.ws-success { background: #1e3a2a; }
+html[data-theme='dark'] .ws-notice.ws-danger, html[data-theme='dark'] .ws-auth-error { background: #43202a; color: #ffa7b6; }
+html[data-theme='dark'] .ws-panel th, html[data-theme='dark'] .ws-panel td { border-color: var(--dline) !important; color: var(--ink); }
+html[data-theme='dark'] .ws-panel table small { color: var(--muted); }
+html[data-theme='dark'] .ws-steps > div > b { background: var(--surface-2); color: var(--ink); }
