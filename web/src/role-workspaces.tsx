@@ -183,7 +183,7 @@ export function AuthExperience({
           <BrandLogo />
         </button>
         <div className="lg-aside-copy">
-          <h1>{admin ? 'Admin Portal' : mode === 'Login' ? 'Welcome Back' : 'Join Meatigo'}</h1>
+          <h1>{admin ? 'Admin Portal' : mode === 'Login' ? t('Welcome Back') : 'Join Meatigo'}</h1>
           <p>
             {admin
               ? 'Authorised Meatigo administrators only.'
@@ -195,25 +195,25 @@ export function AuthExperience({
       </section>
       <section className="lg-card">
         <button type="button" className="lg-back" onClick={() => go()}>
-          ← Back to shop
+          ← {t('Back to shop')}
         </button>
         <div className="lg-form-wrap">
           {forgot ? (
             <ForgotFlow defaultEmail={savedEmail} telegramBot={config?.telegramBot ?? null} onBack={() => setForgot(false)} />
           ) : (
           <>
-          <h2 className="lg-title">{admin ? 'Administrator Sign In' : mode === 'Login' ? 'Login to Your Account' : 'Create Your Account'}</h2>
+          <h2 className="lg-title">{admin ? 'Administrator Sign In' : mode === 'Login' ? t('Login to Your Account') : t('Create Your Account')}</h2>
           <p className="lg-greet">{admin ? 'Sign in to manage Meatigo.' : `${greeting()}!`}</p>
           <form onSubmit={submit}>
             {mode === 'Create Account' && (
               <label className="lg-field">
-                <span>Full name</span>
+                <span>{t('Full name')}</span>
                 <input name="fullName" required minLength={2} autoComplete="name" placeholder="Your full name" />
               </label>
             )}
             {mode === 'Create Account' && (
               <label className="lg-field">
-                <span>Phone number</span>
+                <span>{t('Phone number')}</span>
                 <div className="lg-phone">
                   <select name="dial" defaultValue="855" aria-label="Country code">
                     {COUNTRY_CODES.map(([name, dial]) => (
@@ -263,7 +263,7 @@ export function AuthExperience({
             )}
             <label className="lg-field">
               <span>
-                {admin ? 'Email Address' : mode === 'Login' ? 'Phone number or email' : 'Email (optional)'}
+                {admin ? 'Email Address' : mode === 'Login' ? t('Phone number or email') : 'Email (optional)'}
               </span>
               <input
                 name="email"
@@ -275,7 +275,7 @@ export function AuthExperience({
               />
             </label>
             <label className="lg-field">
-              <span>Password</span>
+              <span>{t('Password')}</span>
               <div className="lg-pass">
                 <input
                   name="password"
@@ -299,14 +299,14 @@ export function AuthExperience({
               <div className="lg-row">
                 <label className="lg-check">
                   <input name="remember" type="checkbox" defaultChecked={Boolean(savedEmail)} />
-                  <span>Remember me</span>
+                  <span>{t('Remember me')}</span>
                 </label>
                 <button
                   type="button"
                   className="lg-forgot"
                   onClick={() => setForgot(true)}
                 >
-                  Forgot Password?
+                  {t('Forgot Password?')}
                 </button>
               </div>
             ) : (
@@ -339,7 +339,7 @@ export function AuthExperience({
                   ? 'Signing in…'
                   : 'Creating account…'
                 : mode === 'Login'
-                  ? 'Login'
+                  ? t('Login')
                   : needsVerify && !verifyOpen
                     ? 'Continue'
                     : seller
@@ -359,9 +359,9 @@ export function AuthExperience({
           )}
           {!admin && (
           <p className="lg-switch">
-            {mode === 'Login' ? "Don't have an account?" : 'Already have an account?'}{' '}
+            {mode === 'Login' ? t("Don't have an account?") : t('Already have an account?')}{' '}
             <button type="button" onClick={() => go(mode === 'Login' ? 'register' : 'login')}>
-              {mode === 'Login' ? 'Register' : 'Login'}
+              {mode === 'Login' ? t('Register') : t('Login')}
             </button>
           </p>
           )}
@@ -2195,3 +2195,4 @@ function AdminMembersLive() {
 }
 
 import { BrandLogo } from './brand-logo'
+import { t } from './i18n'

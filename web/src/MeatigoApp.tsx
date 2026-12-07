@@ -18,6 +18,7 @@ import {
   type ReviewView,
 } from './marketplace-actions'
 import KhqrPayment from './KhqrPayment'
+import { getLang, setLang, t, type Lang } from './i18n'
 import { cancelMembershipAction, myMembershipAction, subscribeMembershipAction } from './membership-actions'
 
 const liveBlueCrabs = '/imports/1-dozen-live-blue-crabs-1.jpg'
@@ -290,6 +291,10 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
   const [search, setSearch] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [lang, setLangState] = useState<Lang>(getLang())
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       return localStorage.getItem('meatigo-theme') === 'dark' ? 'dark' : 'light'
@@ -470,11 +475,11 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
           </button>
           <nav className="sh-nav" aria-label="Main navigation">
             <button className={activeNav('home') ? 'active' : ''} onClick={() => go()}>
-              Home
+              {t('Home')}
             </button>
             <div className={`sh-menu ${activeNav('shop') ? 'active' : ''}`}>
               <button aria-haspopup="true" onClick={() => go('category/Red Meat')}>
-                Shop <Icon name="chevron" size={14} />
+                {t('Shop')} <Icon name="chevron" size={14} />
               </button>
               <div className="sh-drop">
                 {Object.entries(navGroups).map(([group, cats]) => (
@@ -499,19 +504,31 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
               </div>
             </div>
             <button className={activeNav('membership') ? 'active' : ''} onClick={() => go('membership')}>
-              Membership
+              {t('Membership')}
             </button>
             <button className={activeNav('promotions') ? 'active' : ''} onClick={() => go('category/Promotion')}>
-              Promotions
+              {t('Promotions')}
             </button>
             <button className={activeNav('farmers') ? 'active' : ''} onClick={() => go('farmers')}>
-              Farmers
+              {t('Farmers')}
             </button>
             <button className={activeNav('contact') ? 'active' : ''} onClick={() => go('contact')}>
-              Contact Us
+              {t('Contact Us')}
             </button>
           </nav>
           <div className="sh-tools">
+            <button
+              className="sh-icon sh-lang"
+              onClick={() => {
+                const next: Lang = lang === 'en' ? 'km' : 'en'
+                setLang(next)
+                setLangState(next)
+              }}
+              aria-label={lang === 'en' ? 'ប្តូរទៅភាសាខ្មែរ' : 'Switch to English'}
+              title={lang === 'en' ? 'ភាសាខ្មែរ' : 'English'}
+            >
+              {lang === 'en' ? 'ខ្មែរ' : 'EN'}
+            </button>
             <button
               className="sh-icon"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -746,7 +763,7 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                       go('checkout')
                     }}
                   >
-                    Proceed to Checkout
+                    {t('Proceed to Checkout')}
                   </button>
                   <button className="text-btn" onClick={() => setDrawer(false)}>
                     Continue Shopping
@@ -776,9 +793,9 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                 setMobile(false)
               }}
             >
-              Home
+              {t('Home')}
             </button>
-            <span className="mobile-section-label">Shop</span>
+            <span className="mobile-section-label">{t('Shop')}</span>
             {Object.entries(navGroups).map(([group, cats]) => (
               <details key={group}>
                 <summary>
@@ -816,7 +833,7 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                 setMobile(false)
               }}
             >
-              Membership
+              {t('Membership')}
             </button>
             <button
               onClick={() => {
@@ -824,7 +841,7 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                 setMobile(false)
               }}
             >
-              Promotions
+              {t('Promotions')}
             </button>
             <button
               onClick={() => {
@@ -832,7 +849,7 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                 setMobile(false)
               }}
             >
-              Farmers
+              {t('Farmers')}
             </button>
             <button
               onClick={() => {
@@ -840,7 +857,7 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
                 setMobile(false)
               }}
             >
-              Contact Us
+              {t('Contact Us')}
             </button>
             <span className="mobile-section-label">Account</span>
             <button
@@ -952,7 +969,7 @@ function ProductCard({ product, add }: { product: Product; add: (id: number) => 
         >
           {product.stock ? (
             <>
-              <Icon name="cart" size={18} /> Add to Cart
+              <Icon name="cart" size={18} /> {t('Add to Cart')}
             </>
           ) : (
             'Out Of Stock'
@@ -1158,18 +1175,15 @@ function Home({ add }: { add: (id: number) => void }) {
         <div className="shell hero-inner">
           <div className="hero-copy">
             <h1>
-              Eat fresh. <em>Support local.</em>
+              {t('Eat fresh.')} <em>{t('Support local.')}</em>
             </h1>
-            <p>
-              Buy traceable meat and seafood directly from Cambodian farmers, fishermen and trusted
-              local suppliers.
-            </p>
+            <p>{t('Buy traceable meat and seafood directly from Cambodian farmers, fishermen and trusted local suppliers.')}</p>
             <div className="hero-actions">
               <button className="primary" onClick={() => go('category/Red Meat')}>
-                Shop Now <Icon name="arrow" />
+                {t('Shop Now')} <Icon name="arrow" />
               </button>
               <button className="secondary" onClick={() => go('seller')}>
-                Become a Seller
+                {t('Become a Seller')}
               </button>
             </div>
           </div>
@@ -1320,7 +1334,7 @@ function Membership({ tier = '', setTier }: { tier?: string; setTier?: (t: strin
             aria-pressed={!annual}
             onClick={() => setAnnual(false)}
           >
-            Monthly
+            {t('Monthly')}
           </button>
           <button
             className={annual ? 'active' : ''}
@@ -1537,7 +1551,7 @@ function CategoryPage({ category, add }: { category: string; add: (id: number) =
       <section className="shell collection">
         <div className="collection-layout">
         <div className="collection-tools side-filters">
-          <h3 className="side-title">Filters</h3>
+          <h3 className="side-title">{t('Filters')}</h3>
           <span>
             <b>{matches.length}</b> products
           </span>
@@ -2878,22 +2892,19 @@ function Footer() {
           <span className="logo">
             <BrandLogo />
           </span>
-          <p>
-            Fresh from the farm. Straight to your door. Cambodia’s traceable marketplace for local
-            meat and seafood.
-          </p>
+          <p>{t('Fresh from the farm. Straight to your door. Cambodia’s traceable marketplace for local meat and seafood.')}</p>
         </div>
         <div>
-          <h3>Quick Links</h3>
-          <button onClick={() => go()}>Home</button>
-          <button onClick={() => go('membership')}>Membership</button>
-          <button onClick={() => go('delivery')}>Delivery Information</button>
-          <button onClick={() => go('refund')}>Refund Policy</button>
-          <button onClick={() => go('seller')}>Become a Seller</button>
+          <h3>{t('Quick Links')}</h3>
+          <button onClick={() => go()}>{t('Home')}</button>
+          <button onClick={() => go('membership')}>{t('Membership')}</button>
+          <button onClick={() => go('delivery')}>{t('Delivery Information')}</button>
+          <button onClick={() => go('refund')}>{t('Refund Policy')}</button>
+          <button onClick={() => go('seller')}>{t('Become a Seller')}</button>
         </div>
         <div>
-          <h3>Payment</h3>
-          <p>We accept ABA Pay (KHQR).</p>
+          <h3>{t('Payment')}</h3>
+          <p>{t('We accept ABA Pay (KHQR).')}</p>
           <div className="pay-logos">
             <b>ABA</b>
           </div>
@@ -2901,7 +2912,7 @@ function Footer() {
       </div>
       <div className="copyright shell">
         <span>© 2026 Meatigo - All Rights Reserved</span>
-        <span>Built for Cambodia’s local food economy.</span>
+        <span>{t('Built for Cambodia’s local food economy.')}</span>
       </div>
     </footer>
   )

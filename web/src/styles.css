@@ -4687,3 +4687,14 @@ html[data-theme='dark'] .ws-steps > div > b { background: var(--surface-2); colo
 .lg-phone select { width: 100%; box-sizing: border-box; border: 1px solid #e3d5cb; border-radius: 10px; padding: 13px 10px; font-size: 15px; background: #fff; }
 html[data-theme='dark'] .lg-phone select { background: var(--surface); color: var(--ink); border-color: #5a3640; }
 @media (max-width: 420px) { .lg-phone { grid-template-columns: 1fr; } }
+
+.sh-lang { font-weight: 700; font-size: 14px; min-width: 44px; width: auto; padding: 0 8px; }
+/* Khmer needs normal letter spacing and a little more line height */
+html[lang='km'] body, html[lang='km'] button, html[lang='km'] input { letter-spacing: 0; }
+html[lang='km'] h1, html[lang='km'] h2, html[lang='km'] h3 { letter-spacing: 0; line-height: 1.4; }
+html[lang='km'] .sh-nav button { font-size: 14px; white-space: nowrap; }
+.sh-logo { flex-shrink: 0; }
+.sh-logo .brand-img { height: 34px; width: auto; max-width: none; }
+html[lang='km'] .sh-nav { gap: 0; }
+html[lang='km'] .sh-nav button { padding-left: 9px; padding-right: 9px; font-size: 13px; }
+html[lang='km'] .sh-tools { gap: 0; }
