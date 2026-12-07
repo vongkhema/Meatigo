@@ -97,6 +97,23 @@ const customerTabs = [
   ['addresses', 'Addresses'],
 ]
 
+const COUNTRY_CODES: [string, string][] = [
+  ['Cambodia', '855'],
+  ['Thailand', '66'],
+  ['Vietnam', '84'],
+  ['Laos', '856'],
+  ['Malaysia', '60'],
+  ['Singapore', '65'],
+  ['China', '86'],
+  ['South Korea', '82'],
+  ['Japan', '81'],
+  ['Australia', '61'],
+  ['United Kingdom', '44'],
+  ['France', '33'],
+  ['Germany', '49'],
+  ['US / Canada', '1'],
+]
+
 export function AuthExperience({
   mode,
   onAuthenticated,
@@ -197,17 +214,26 @@ export function AuthExperience({
             {mode === 'Create Account' && (
               <label className="lg-field">
                 <span>Phone number</span>
-                <input
-                  name="phone"
-                  type="tel"
-                  inputMode="numeric"
-                  required
-                  autoComplete="tel"
-                  placeholder="012 345 678"
-                  onInput={(event) => {
-                    event.currentTarget.value = event.currentTarget.value.replace(/[^\d+ ]/g, '')
-                  }}
-                />
+                <div className="lg-phone">
+                  <select name="dial" defaultValue="855" aria-label="Country code">
+                    {COUNTRY_CODES.map(([name, dial]) => (
+                      <option key={name} value={dial}>
+                        {name} +{dial}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    name="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    required
+                    autoComplete="tel-national"
+                    placeholder="012 345 678"
+                    onInput={(event) => {
+                      event.currentTarget.value = event.currentTarget.value.replace(/[^\d ]/g, '')
+                    }}
+                  />
+                </div>
               </label>
             )}
             {needsVerify && verifyOpen && (
@@ -2066,7 +2092,7 @@ function AdminAccountsLive() {
               {rows.map((a) => (
                 <tr key={a.id}>
                   <td style={cell}>{a.name}</td>
-                  <td style={cell}>{a.phone ? `0${a.phone.slice(3)}` : '—'}</td>
+                  <td style={cell}>{a.phone ? (a.phone.startsWith('855') ? `0${a.phone.slice(3)}` : `+${a.phone}`) : '—'}</td>
                   <td style={cell}>{a.email || '—'}</td>
                   <td style={cell}>{a.role.charAt(0) + a.role.slice(1).toLowerCase()}</td>
                   <td style={cell}>

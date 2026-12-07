@@ -7,7 +7,7 @@ import {
   generateRegistrationCode,
   hashRegistrationCode,
 } from "./codes.js";
-import { normalizePhone } from "./phone.js";
+import { normalizeIntlPhone } from "./phone.js";
 
 const apiBase = () =>
   process.env.TELEGRAM_API_BASE ?? "https://api.telegram.org";
@@ -155,13 +155,13 @@ async function handleContact(message: any) {
     return;
   }
 
-  const phone = normalizePhone(
+  const phone = normalizeIntlPhone(
     String(message.contact.phone_number ?? ""),
   );
 
   if (!phone) {
     await reply(
-      "Sorry, that is not a Cambodian phone number. Meatigo accounts use Cambodian numbers.",
+      "Sorry, that phone number does not look right. Please share the number of your own Telegram account.",
     );
     return;
   }

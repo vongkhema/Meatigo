@@ -4682,3 +4682,8 @@ html[data-theme='dark'] .ws-notice.ws-danger, html[data-theme='dark'] .ws-auth-e
 html[data-theme='dark'] .ws-panel th, html[data-theme='dark'] .ws-panel td { border-color: var(--dline) !important; color: var(--ink); }
 html[data-theme='dark'] .ws-panel table small { color: var(--muted); }
 html[data-theme='dark'] .ws-steps > div > b { background: var(--surface-2); color: var(--ink); }
+
+.lg-phone { display: grid; grid-template-columns: 190px 1fr; gap: 8px; }
+.lg-phone select { width: 100%; box-sizing: border-box; border: 1px solid #e3d5cb; border-radius: 10px; padding: 13px 10px; font-size: 15px; background: #fff; }
+html[data-theme='dark'] .lg-phone select { background: var(--surface); color: var(--ink); border-color: #5a3640; }
+@media (max-width: 420px) { .lg-phone { grid-template-columns: 1fr; } }

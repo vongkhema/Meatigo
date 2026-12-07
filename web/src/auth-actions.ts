@@ -25,13 +25,16 @@ const message = (error: unknown, fallback: string) =>
 export async function createAccountAction(formData: FormData): Promise<AuthActionResult> {
   const fullName = clean(formData, 'fullName')
   const email = clean(formData, 'email').toLowerCase()
-  const phone = clean(formData, 'phone').replace(/\D/g, '')
+  const dial = clean(formData, 'dial').replace(/\D/g, '') || '855'
+  const national = clean(formData, 'phone').replace(/\D/g, '')
+  // Cambodia keeps the local format; other countries are sent as +<code><number>.
+  const phone = dial === '855' ? national : `+${dial}${national.replace(/^0+/, '')}`
   const phoneCode = clean(formData, 'phoneCode')
   const password = String(formData.get('password') ?? '')
   const wantsSeller = formData.get('seller') === 'on'
 
   if (fullName.length < 2) return { ok: false, message: 'Enter your full name.' }
-  if (phone.length < 8 || phone.length > 12) return { ok: false, message: 'Enter your phone number, for example 012 345 678.' }
+  if (national.length < 6 || national.length > 13) return { ok: false, message: 'Enter your phone number, for example 012 345 678.' }
   if (email && !emailPattern.test(email)) return { ok: false, message: 'That email address does not look right. Leave it empty if you do not have one.' }
   if (password.length < 8) return { ok: false, message: 'Password must be at least 8 characters.' }
 

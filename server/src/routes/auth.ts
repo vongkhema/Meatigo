@@ -184,7 +184,7 @@ router.post("/register", async (req, res) => {
       error: {
         code: "INVALID_PHONE",
         message:
-          "Enter a valid Cambodian phone number, for example 012 345 678.",
+          "Enter a valid phone number, for example 012 345 678 (Cambodia).",
       },
     });
   }
