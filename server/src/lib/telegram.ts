@@ -522,15 +522,19 @@ async function pollBot(
   label: string,
   handler: (update: any) => Promise<void>,
 ) {
-  try {
-    await call(token, "deleteWebhook", {});
-  } catch (error) {
-    console.error(
-      `${label} bot setup failed:`,
-      error instanceof Error ? error.message : error,
-    );
-
-    return;
+  // Telegram can be unreachable for a moment right after a restart. Keep trying instead of giving up
+  // for good, waiting a little longer each time (5s, 10s, ... up to 60s).
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await call(token, "deleteWebhook", {});
+      break;
+    } catch (error) {
+      console.error(
+        `${label} bot setup failed (try ${attempt}), will retry:`,
+        error instanceof Error ? error.message : error,
+      );
+      await sleep(Math.min(5000 * attempt, 60000));
+    }
   }
 
   console.log(`${label} Telegram bot is on`);
@@ -559,12 +563,12 @@ async function pollBot(
         });
       }
     } catch (error) {
-      console.error(
-        `${label} Telegram polling:`,
-        error instanceof Error ? error.message : error,
-      );
+      const text = error instanceof Error ? error.message : String(error);
+      console.error(`${label} Telegram polling:`, text);
 
-      await sleep(5000);
+      // 409 means another copy of the server is polling the same bot (for example during a deploy).
+      // Wait longer so the old copy can stop and we do not fight over the bot.
+      await sleep(text.includes("409") ? 15000 : 5000);
     }
   }
 }
