@@ -21,7 +21,7 @@ export const clearToken = () => {
 }
 
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1',
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
   // The free Render server can take about a minute to wake up, so wait longer than that.
   timeout: 65000,
 })

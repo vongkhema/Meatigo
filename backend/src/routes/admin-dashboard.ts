@@ -1,6 +1,6 @@
 import { Router } from "express";
 import crypto from "node:crypto";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { isPhoneOnlyEmail, normalizePhone } from "../lib/phone.js";
 import { prisma } from "../lib/prisma.js";

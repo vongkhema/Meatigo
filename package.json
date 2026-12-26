@@ -1,54 +1,56 @@
 {
-  "name": "figma-make-app",
+  "name": "meatigo",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "NODE_OPTIONS=--no-deprecation next dev --port ${PORT:-3000} --hostname 0.0.0.0",
-    "build": "NODE_OPTIONS=--no-deprecation payload build",
-    "start": "NODE_OPTIONS=--no-deprecation next start",
-    "format": "oxfmt",
-    "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap",
-    "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",
-    "payload": "NODE_OPTIONS=--no-deprecation payload"
+    "dev": "NODE_OPTIONS=--no-deprecation tsx server.ts",
+    "build": "vite build --config frontend/vite.config.ts",
+    "start": "NODE_OPTIONS=--no-deprecation node server.ts",
+    "lint": "cd frontend && npx tsc --noEmit",
+    "format": "oxfmt"
   },
   "dependencies": {
-    "@payloadcms/figma": "1.0.0-beta.1",
-    "@payloadcms/next": "4.0.0-beta.4",
-    "@payloadcms/plugin-cloud-storage": "4.0.0-beta.4",
-    "@payloadcms/plugin-mcp": "4.0.0-beta.4",
-    "@payloadcms/richtext-lexical": "4.0.0-beta.4",
-    "@payloadcms/translations": "4.0.0-beta.4",
-    "@payloadcms/ui": "4.0.0-beta.4",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "axios": "^1.21.1",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.1.5",
     "graphql": "^16.8.1",
+    "helmet": "^7.1.0",
     "html-react-parser": "^5.2.10",
+    "jsonwebtoken": "^9.0.2",
     "monaco-editor": "0.55.1",
-    "next": "16.4.2",
-    "payload": "4.0.0-beta.4",
+    "pg": "^8.11.3",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "^0.35.4"
+    "react-router-dom": "^7.18.7",
+    "sharp": "^0.35.4",
+    "ts-khqr": "^2.2.3",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",
-    "@types/node": "24.12.3",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
     "oxfmt": "^0.73.0",
     "postcss": "^8.5.0",
+    "prisma": "^7.10.1",
     "tailwindcss": "^4.0.0",
-    "typescript": "6.0.3"
-  },
-  "engines": {
-    "node": ">=24.22.1",
-    "pnpm": "^9 || ^10 || ^11"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "sharp",
-      "esbuild",
-      "unrs-resolver"
-    ]
+    "tsx": "^4.19.0",
+    "typescript": "5.6.3",
+    "vite": "^5.4.0"
   }
 }

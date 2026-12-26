@@ -18,12 +18,14 @@ function Home() {
       .get('/products')
       .then(({ data }) => {
         if (!live) return
-        setProducts(
-          data.data.map((p: Record<string, unknown>) => ({
-            ...p,
-            harvestDate: 'Sample date · refreshed at load',
-          })),
-        )
+        if (Array.isArray(data?.data) && data.data.length > 0) {
+          setProducts(
+            data.data.map((p: Record<string, unknown>) => ({
+              ...p,
+              harvestDate: 'Sample date · refreshed at load',
+            })),
+          )
+        }
       })
       .catch(() => {})
       .finally(() => live && setReady(true))

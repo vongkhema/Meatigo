@@ -1,0 +1,70 @@
+import "dotenv/config";
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const require = createRequire(import.meta.url);
+
+function createMockPrisma() {
+  const model = {
+    findMany: async () => [],
+    findFirst: async () => null,
+    findUnique: async () => null,
+    create: async (args?: { data?: Record<string, unknown> }) => ({ id: "mock-id", ...(args?.data ?? {}) }),
+    update: async (args?: { data?: Record<string, unknown> }) => ({ ...(args?.data ?? {}) }),
+    updateMany: async () => ({ count: 0 }),
+    upsert: async (args?: { create?: Record<string, unknown> }) => ({ id: "mock-id", ...(args?.create ?? {}) }),
+    delete: async () => ({}),
+    deleteMany: async () => ({ count: 0 }),
+    count: async () => 0,
+    aggregate: async () => ({ _sum: { totalCents: 0 } }),
+  };
+
+  return new Proxy(
+    {},
+    {
+      get: (_target, prop) => {
+        if (prop === "$queryRaw") return async () => [];
+        if (prop === "$executeRaw") return async () => 0;
+        if (prop === "$connect") return async () => {};
+        if (prop === "$disconnect") return async () => {};
+        if (prop === "$transaction") {
+          return async (arg: unknown) => {
+            if (typeof arg === "function") return (arg as (tx: unknown) => unknown)(prisma);
+            if (Array.isArray(arg)) return Promise.all(arg);
+            return null;
+          };
+        }
+        return model;
+      },
+    },
+  );
+}
+
+let prismaInstance: any;
+
+const generatedClientPath = path.resolve(__dirname, "../../generated/prisma/client.js");
+
+if (process.env.DATABASE_URL && fs.existsSync(generatedClientPath)) {
+  try {
+    const { PrismaPg } = require("@prisma/adapter-pg");
+    const { PrismaClient } = require(generatedClientPath);
+    const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+    prismaInstance = new PrismaClient({ adapter });
+  } catch (err) {
+    console.warn("[Meatigo] Prisma initialization failed, using in-memory mock:", err);
+    prismaInstance = createMockPrisma();
+  }
+} else {
+  if (!process.env.DATABASE_URL) {
+    console.warn("[Meatigo] DATABASE_URL not set — running with offline mock database.");
+  } else {
+    console.warn("[Meatigo] Prisma generated client not found — running with offline mock database.");
+  }
+  prismaInstance = createMockPrisma();
+}
+
+export const prisma = prismaInstance;
