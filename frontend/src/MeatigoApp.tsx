@@ -922,15 +922,23 @@ function ProductCard({ product, add }: { product: Product; add: (id: number) => 
       }}
     >
       <button className="product-image" onClick={() => go(`product/${product.id}`)}>
-        {product.oldPrice && <span className="badge">Promotion</span>}
-        {!product.stock && <span className="stock-badge">Out Of Stock</span>}
-        {product.organic && (
-          <span className="organic-badge">
-            <LeafIcon /> Organic
-          </span>
+        {(product.oldPrice || product.organic) && (
+          <div className="product-badges-top">
+            {product.oldPrice && <span className="badge">Promotion</span>}
+            {product.organic && (
+              <span className="organic-badge">
+                <LeafIcon /> Organic
+              </span>
+            )}
+          </div>
         )}
-        {product.imported && (
-          <span className="imported-badge">Imported · {product.countryOfOrigin}</span>
+        {(product.imported || !product.stock) && (
+          <div className="product-badges-bottom">
+            {product.imported && (
+              <span className="imported-badge">Imported · {product.countryOfOrigin}</span>
+            )}
+            {!product.stock && <span className="stock-badge">Out Of Stock</span>}
+          </div>
         )}
         <img
           src={
@@ -1049,7 +1057,7 @@ function ProductRow({
       <div className="product-grid">
         {products
           .filter(filter)
-          .slice(0, 5)
+          .slice(0, 4)
           .map((p) => (
             <ProductCard key={p.id} product={p} add={add} />
           ))}
@@ -1099,7 +1107,7 @@ function CategoryProductBlock({
   items: string[]
   add: (id: number) => void
 }) {
-  const featured = products.filter((p) => p.group === title).slice(0, 5)
+  const featured = products.filter((p) => p.group === title).slice(0, 4)
   return (
     <section className="section shell category-product-block">
       <SectionTitle title={title} subtitle={subtitle} link={title} />
