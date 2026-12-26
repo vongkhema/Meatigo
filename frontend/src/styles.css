@@ -4966,28 +4966,39 @@ html[data-theme='dark'] .app .billing-toggle button.active small {
 .product-badges-bottom {
   position: absolute;
   z-index: 2;
-  left: 18px;
-  right: 18px;
+  left: 0;
+  right: 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   pointer-events: none;
 }
 .product-badges-top {
-  top: 18px;
+  top: 0;
+  padding: 8px 8px 0;
   justify-content: space-between;
+  flex-wrap: nowrap;
 }
 .product-badges-bottom {
-  bottom: 18px;
+  bottom: 0;
+  padding: 0 8px 8px;
   justify-content: flex-start;
+  flex-wrap: wrap;
 }
 .product-badges-top .badge,
 .product-badges-top .organic-badge,
 .product-badges-bottom .stock-badge,
 .product-badges-bottom .imported-badge {
   position: static;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
   margin: 0;
+  white-space: nowrap;
+}
+.product-badges-top .badge {
+  margin-right: auto;
 }
 .product-badges-top .organic-badge {
   margin-left: auto;
@@ -5032,5 +5043,26 @@ html[data-theme='dark'] .app .billing-toggle button.active small {
 .app .imported-badge.static-badge {
   position: static;
   box-shadow: none;
+}
+@media (max-width: 700px) {
+  .product-badges-top {
+    padding: 6px 6px 0;
+    gap: 4px;
+  }
+  .product-badges-bottom {
+    padding: 0 6px 6px;
+    gap: 4px;
+  }
+  .app .badge,
+  .app .stock-badge,
+  .app .organic-badge,
+  .app .imported-badge {
+    padding: 3px 7px;
+    font-size: 9px !important;
+  }
+  .app .organic-badge svg {
+    width: 10px;
+    height: 10px;
+  }
 }
 
