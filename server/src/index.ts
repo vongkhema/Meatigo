@@ -75,7 +75,12 @@ app.get("/api/v1/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ success: true, data: { status: "ok", database: "connected" } });
-  } catch {
+  } catch (err) {
+    // Log the reason (never the connection string) so it shows up in Render Logs.
+    const reason = String((err as Error)?.message ?? err)
+      .replace(/postgres(ql)?:\/\/\S+/gi, "[url hidden]")
+      .slice(0, 400);
+    console.error("Health check: database error:", reason);
     res.status(500).json({
       success: false,
       error: { code: "DB_ERROR", message: "Database not reachable" },
