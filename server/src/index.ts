@@ -2,6 +2,7 @@ import sellerRouter from "./routes/seller.js";
 import adminDashboardRouter from "./routes/admin-dashboard.js";
 import membershipRouter from "./routes/membership.js";
 import "dotenv/config";
+import util from "node:util";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -76,11 +77,13 @@ app.get("/api/v1/health", async (_req, res) => {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ success: true, data: { status: "ok", database: "connected" } });
   } catch (err) {
-    // Log the reason (never the connection string) so it shows up in Render Logs.
-    const reason = String((err as Error)?.message ?? err)
-      .replace(/postgres(ql)?:\/\/\S+/gi, "[url hidden]")
-      .slice(0, 400);
-    console.error("Health check: database error:", reason);
+    // Log everything useful about the failure, with any connection URL hidden.
+    const e = err as { name?: string; code?: string; message?: string; cause?: unknown };
+    const detail = util
+      .inspect({ name: e?.name, code: e?.code, message: e?.message, cause: e?.cause }, { depth: 4, breakLength: 200 })
+      .replace(/postgres(ql)?:\/\/[^\s'"]+/gi, "[url hidden]")
+      .slice(0, 1500);
+    console.error("Health check: database error:", detail);
     res.status(500).json({
       success: false,
       error: { code: "DB_ERROR", message: "Database not reachable" },
