@@ -8,7 +8,7 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import util from "node:util";
 
-import { prisma } from "./backend/src/lib/prisma.js";
+import { isMockPrisma, prisma } from "./backend/src/lib/prisma.js";
 import authRouter from "./backend/src/routes/auth.js";
 import productsRouter from "./backend/src/routes/products.js";
 import ordersRouter from "./backend/src/routes/orders.js";
@@ -47,7 +47,13 @@ app.use("/api/v1", apiLimiter);
 app.get("/api/v1/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    res.json({ success: true, data: { status: "ok", database: process.env.DATABASE_URL ? "connected" : "offline-mock" } });
+    res.json({
+      success: true,
+      data: {
+        status: isMockPrisma && process.env.DATABASE_URL ? "degraded" : "ok",
+        database: isMockPrisma ? "offline-mock" : "connected",
+      },
+    });
   } catch (err) {
     const e = err as { name?: string; code?: string; message?: string; cause?: unknown };
     const detail = util

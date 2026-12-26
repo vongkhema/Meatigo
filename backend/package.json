@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "prisma generate",
+    "build": "prisma generate --schema ../db/schema/schema.prisma",
     "postinstall": "prisma skills sync || exit 0",
     "start": "tsx src/index.ts"
   },

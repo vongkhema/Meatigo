@@ -43,6 +43,7 @@ function createMockPrisma() {
 }
 
 let prismaInstance: any;
+export let isMockPrisma = false;
 
 const generatedClientJs = path.resolve(__dirname, "../../generated/prisma/client.js");
 const generatedClientTs = path.resolve(__dirname, "../../generated/prisma/client.ts");
@@ -59,16 +60,18 @@ if (process.env.DATABASE_URL && generatedClientPath) {
     const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
     prismaInstance = new PrismaClient({ adapter });
   } catch (err) {
-    console.warn("[Meatigo] Prisma initialization failed, using in-memory mock:", err);
+    console.error("[Meatigo] Prisma initialization failed, falling back to offline mock:", err);
     prismaInstance = createMockPrisma();
+    isMockPrisma = true;
   }
 } else {
   if (!process.env.DATABASE_URL) {
     console.warn("[Meatigo] DATABASE_URL not set — running with offline mock database.");
   } else {
-    console.warn("[Meatigo] Prisma generated client not found — running with offline mock database.");
+    console.error("[Meatigo] DATABASE_URL is set, but Prisma generated client was not found at backend/generated/prisma — run `prisma generate --schema db/schema/schema.prisma`.");
   }
   prismaInstance = createMockPrisma();
+  isMockPrisma = true;
 }
 
 export const prisma = prismaInstance;

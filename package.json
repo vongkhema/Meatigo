@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "NODE_OPTIONS=--no-deprecation tsx server.ts",
-    "build": "vite build --config frontend/vite.config.ts",
+    "build": "prisma generate --schema db/schema/schema.prisma && vite build --config frontend/vite.config.ts",
     "start": "NODE_OPTIONS=--no-deprecation tsx server.ts",
     "lint": "cd frontend && npx tsc --noEmit",
     "format": "oxfmt"
