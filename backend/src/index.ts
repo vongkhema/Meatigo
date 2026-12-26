@@ -72,6 +72,13 @@ app.use("/api/v1/auth/forgot", forgotLimiter);
 app.use("/api/v1/auth/reset", resetLimiter);
 app.use("/api/v1", apiLimiter);
 
+app.get("/", (_req, res) => {
+  res.json({
+    success: true,
+    data: { service: "Meatigo API", status: "ok", health: "/api/v1/health" },
+  });
+});
+
 app.get("/api/v1/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;

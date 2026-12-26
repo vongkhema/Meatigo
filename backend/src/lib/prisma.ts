@@ -1,12 +1,10 @@
 import "dotenv/config";
-import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const require = createRequire(import.meta.url);
 
 function createMockPrisma() {
   const model = {
@@ -46,12 +44,18 @@ function createMockPrisma() {
 
 let prismaInstance: any;
 
-const generatedClientPath = path.resolve(__dirname, "../../generated/prisma/client.js");
+const generatedClientJs = path.resolve(__dirname, "../../generated/prisma/client.js");
+const generatedClientTs = path.resolve(__dirname, "../../generated/prisma/client.ts");
+const generatedClientPath = fs.existsSync(generatedClientJs)
+  ? generatedClientJs
+  : fs.existsSync(generatedClientTs)
+    ? generatedClientTs
+    : null;
 
-if (process.env.DATABASE_URL && fs.existsSync(generatedClientPath)) {
+if (process.env.DATABASE_URL && generatedClientPath) {
   try {
-    const { PrismaPg } = require("@prisma/adapter-pg");
-    const { PrismaClient } = require(generatedClientPath);
+    const { PrismaPg } = await import("@prisma/adapter-pg");
+    const { PrismaClient } = await import(pathToFileURL(generatedClientPath).href);
     const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
     prismaInstance = new PrismaClient({ adapter });
   } catch (err) {

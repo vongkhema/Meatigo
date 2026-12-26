@@ -4,8 +4,8 @@ import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from "url";
-import { createServer as createViteServer } from "vite";
 import util from "node:util";
 
 import { prisma } from "./backend/src/lib/prisma.js";
@@ -97,6 +97,7 @@ async function startServer() {
       : Number(process.env.DEFAULT_APP_PORT) || 3000;
 
   if (!isProd) {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       root: path.resolve(__dirname, "frontend"),
       configFile: path.resolve(__dirname, "frontend/vite.config.ts"),
@@ -106,10 +107,21 @@ async function startServer() {
 
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.resolve(__dirname, "frontend/dist")));
-    app.get("*", (_req, res) => {
-      res.sendFile(path.resolve(__dirname, "frontend/dist/index.html"));
-    });
+    const distDir = path.resolve(__dirname, "frontend/dist");
+    const indexHtml = path.join(distDir, "index.html");
+    if (fs.existsSync(indexHtml)) {
+      app.use(express.static(distDir));
+      app.get("*", (_req, res) => {
+        res.sendFile(indexHtml);
+      });
+    } else {
+      app.get("/", (_req, res) => {
+        res.json({
+          success: true,
+          data: { service: "Meatigo API", status: "ok", health: "/api/v1/health" },
+        });
+      });
+    }
   }
 
   app.listen(port, "0.0.0.0", () => {
