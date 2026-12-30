@@ -316,10 +316,20 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+  const searchRef = useRef<HTMLElement>(null)
   const closeSearch = () => {
     setSearchOpen(false)
     setSearch('')
   }
+  useEffect(() => {
+    const onOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setSearchOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onOutside)
+    return () => document.removeEventListener('mousedown', onOutside)
+  }, [])
   const [tier, setTier] = useState('')
   const [orders, setOrders] = useState<SimulatedOrder[]>([])
   const [storageReady, setStorageReady] = useState(false)
@@ -465,21 +475,23 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
 
   return (
     <div className="app">
-      <header className={`sh ${scrolled ? 'scrolled' : ''}`}>
+      <header className={`sh ${scrolled ? 'scrolled' : ''} ${searchOpen ? 'search-open' : ''}`} ref={searchRef}>
         <div className="sh-bar">
-          <button className="sh-burger" onClick={() => setMobile(true)} aria-label="Open menu">
-            <Icon name="menu" size={24} />
-          </button>
-          <button className="sh-logo" onClick={() => go()} aria-label="Meatigo home">
-            <BrandLogo />
-          </button>
+          <div className="sh-left">
+            <button className="sh-burger" onClick={() => setMobile(true)} aria-label="Open menu">
+              <Icon name="menu" size={20} />
+            </button>
+            <button className="sh-logo" onClick={() => go()} aria-label="Meatigo home">
+              <BrandLogo />
+            </button>
+          </div>
           <nav className="sh-nav" aria-label="Main navigation">
             <button className={activeNav('home') ? 'active' : ''} onClick={() => go()}>
               {t('Home')}
             </button>
             <div className={`sh-menu ${activeNav('shop') ? 'active' : ''}`}>
               <button aria-haspopup="true" onClick={() => go('category/Red Meat')}>
-                {t('Shop')} <Icon name="chevron" size={14} />
+                {t('Shop')} <Icon name="chevron" size={12} />
               </button>
               <div className="sh-drop">
                 {Object.entries(navGroups).map(([group, cats]) => (
@@ -518,7 +530,38 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
           </nav>
           <div className="sh-tools">
             <button
-              className="sh-icon sh-lang"
+              className={`sh-icon sh-search-trigger ${searchOpen ? 'active' : ''}`}
+              onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+              aria-label={searchOpen ? 'Close search' : 'Open search'}
+              aria-expanded={searchOpen}
+              title="Search"
+            >
+              <Icon name="search" size={18} />
+            </button>
+            <button
+              className="sh-icon sh-heart"
+              onClick={() => go(currentUser ? 'favorites' : 'login')}
+              aria-label={`Favorites, ${favoriteIds.size} saved`}
+              title="Saved items"
+            >
+              <span className="sh-icon-wrap">
+                <Icon name="heart" size={18} />
+                {favoriteIds.size > 0 && <span className="sh-count">{favoriteIds.size}</span>}
+              </span>
+            </button>
+            <button
+              className="sh-icon sh-cart"
+              onClick={() => setDrawer(true)}
+              aria-label={`Shopping Cart with ${count} items, ${money(subtotal)}`}
+              title={`Cart (${money(subtotal)})`}
+            >
+              <span className="sh-icon-wrap">
+                <Icon name="cart" size={18} />
+                {count > 0 && <span className="sh-count">{count}</span>}
+              </span>
+            </button>
+            <button
+              className="sh-lang"
               onClick={() => {
                 const next: Lang = lang === 'en' ? 'km' : 'en'
                 setLang(next)
@@ -527,49 +570,24 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
               aria-label={lang === 'en' ? 'ប្តូរទៅភាសាខ្មែរ' : 'Switch to English'}
               title={lang === 'en' ? 'ភាសាខ្មែរ' : 'English'}
             >
-              {lang === 'en' ? 'ខ្មែរ' : 'EN'}
+              {lang === 'en' ? 'EN' : 'ខ្មែរ'}
             </button>
             <button
-              className="sh-icon"
+              className="sh-icon sh-theme"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
             >
               {theme === 'dark' ? (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="4" />
                   <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
                 </svg>
               ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
                 </svg>
               )}
-            </button>
-            <button
-              className="sh-icon"
-              onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
-              aria-label="Search"
-              aria-expanded={searchOpen}
-            >
-              <Icon name="search" size={20} />
-            </button>
-            <button
-              className="sh-icon sh-heart"
-              onClick={() => go(currentUser ? 'favorites' : 'login')}
-              aria-label={`Favorites, ${favoriteIds.size} saved`}
-            >
-              <span className="sh-icon-wrap">
-                <Icon name="heart" size={20} />
-                <span className="sh-count">{favoriteIds.size}</span>
-              </span>
-            </button>
-            <button className="sh-cart" onClick={() => setDrawer(true)} aria-label={`Shopping Cart with ${count} items`}>
-              <span className="sh-icon-wrap">
-                <Icon name="cart" size={20} />
-                <span className="sh-count">{count}</span>
-              </span>
-              <span className="sh-total">{money(subtotal)}</span>
             </button>
             <button
               className="sh-icon sh-account"
@@ -577,51 +595,79 @@ function App({ initialProducts }: { initialProducts?: Product[] }) {
               aria-label={currentUser ? `Open account for ${currentUser.fullName}` : 'Open My Account'}
               title={currentUser?.fullName || 'My Account'}
             >
-              <Icon name="user" size={20} />
+              <Icon name="user" size={18} />
             </button>
           </div>
         </div>
         {searchOpen && (
-          <div className="sh-search">
-            <div className="sh-search-inner">
-              <Icon name="search" size={18} />
-              <input
-                autoFocus
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') closeSearch()
-                  if (e.key === 'Enter' && suggestions[0]) {
+          <div className="sh-search-panel">
+            <div className="sh-search-panel-inner">
+              <form
+                className="sh-search-form"
+                role="search"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (suggestions[0]) {
                     go(`product/${suggestions[0].id}`)
                     closeSearch()
                   }
                 }}
-                placeholder="Search meat, seafood, farm..."
-                aria-label="Search products"
-              />
-              <button className="sh-icon" onClick={closeSearch} aria-label="Close search">
-                <Icon name="close" size={18} />
-              </button>
-            </div>
-            {suggestions.length > 0 && (
-              <div className="sh-suggest">
-                {suggestions.map((p) => (
+              >
+                <span className="sh-search-lead" aria-hidden="true">
+                  <Icon name="search" size={17} />
+                </span>
+                <input
+                  autoFocus
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') closeSearch()
+                  }}
+                  placeholder="Search meat, seafood, farm..."
+                  aria-label="Search products"
+                />
+                {search && (
                   <button
-                    key={p.id}
-                    onClick={() => {
-                      go(`product/${p.id}`)
-                      closeSearch()
-                    }}
+                    type="button"
+                    className="sh-search-clear"
+                    onClick={() => setSearch('')}
+                    aria-label="Clear search"
                   >
-                    <img src={p.image} alt="" />
-                    <span>
-                      {p.name}
-                      <small>{money(p.price)}</small>
-                    </span>
+                    Clear
                   </button>
-                ))}
-              </div>
-            )}
+                )}
+                <button
+                  type="button"
+                  className="sh-search-close"
+                  onClick={closeSearch}
+                  aria-label="Close search"
+                >
+                  <Icon name="close" size={18} />
+                </button>
+              </form>
+              {suggestions.length > 0 && (
+                <div className="sh-suggest" role="listbox" aria-label="Search suggestions">
+                  {suggestions.map((p) => (
+                    <button
+                      type="button"
+                      key={p.id}
+                      role="option"
+                      aria-selected={false}
+                      onClick={() => {
+                        go(`product/${p.id}`)
+                        closeSearch()
+                      }}
+                    >
+                      <img src={p.image} alt="" />
+                      <span className="sh-suggest-copy">
+                        <strong>{p.name}</strong>
+                        <small>{money(p.price)}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </header>
@@ -953,9 +999,6 @@ function ProductCard({ product, add }: { product: Product; add: (id: number) => 
         />
       </button>
       <div className="product-info">
-        <span className="seller-type-badge" title={product.sellerType} aria-label={product.sellerType}>
-          <FarmerIcon />
-        </span>
         <small>
           {product.farm} · {product.location}
         </small>
@@ -1488,7 +1531,7 @@ function TrustStrip() {
     ['truck', 'Cold-Chain Delivery', 'Freshness protected'],
     ['tag', 'Traceable Sources', 'Farm to door records'],
     ['clock', 'ABA Pay (KHQR)', 'Secure local payment'],
-    ['headset', 'Customer Support', 'English help'],
+    ['headset', '24/7 Support', 'Always here to help'],
   ]
   return (
     <section className="trust">

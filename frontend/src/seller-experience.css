@@ -1,18 +1,18 @@
 .sx{--ink:#0f2a2e;--paddy:#2f7d4f;--paddy-d:#215c39;--lotus:#c2255c;--mist:#eaf3f1;--paper:#fbfdfc;--line:#cfe0db;--muted:#4d6663;
-  --bg:var(--paper);--fg:var(--ink);background:var(--bg);color:var(--fg);font-family:'Inter','Noto Sans Khmer',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+  --bg:var(--paper);--fg:var(--ink);background:var(--bg);color:var(--fg);font-family:'Inter','Noto Sans','Noto Sans Khmer',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
 @media (prefers-color-scheme:dark){.sx{--ink:#e8f2ef;--paper:#0d1b1d;--mist:#142a2c;--line:#264244;--muted:#9fb8b4;--paddy:#5fbf86;--paddy-d:#7ad3a0;--lotus:#ff6f9f}}
 .sx *{box-sizing:border-box}
 .sx-shell{max-width:1240px;margin:0 auto;padding:0 16px}
 .sx-section{padding-top:28px;padding-bottom:28px}
-.sx h1{font-size:clamp(1.85rem,4vw,2.8rem);line-height:1.12;margin:0 0 10px;max-width:18ch;letter-spacing:-.02em}
-.sx h2{font-size:clamp(1.3rem,2.4vw,1.8rem);margin:0 0 12px;line-height:1.2}
-.sx h3{margin:0 0 4px;font-size:1.02rem}
-.sx p{max-width:62ch}
-.sx-lead{font-size:1.05rem;color:var(--muted)}
+.sx h1{font-size:clamp(1.625rem,3vw,2.25rem);font-weight:700;line-height:1.22;margin:0 0 10px;max-width:20ch;letter-spacing:-.02em}
+.sx h2{font-size:clamp(1.2rem,2vw,1.5rem);font-weight:600;margin:0 0 12px;line-height:1.3;letter-spacing:-.015em}
+.sx h3{margin:0 0 4px;font-size:1rem;font-weight:600;line-height:1.35}
+.sx p{max-width:62ch;line-height:1.6}
+.sx-lead{font-size:1rem;color:var(--muted)}
 .sx-hero{background:var(--mist);padding:32px 0}
 .sx-hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
 .sx-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.sx-btn{display:inline-block;border:2px solid var(--paddy);border-radius:10px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;background:transparent;color:var(--paddy-d)}
+.sx-btn{display:inline-block;border:2px solid var(--paddy);border-radius:10px;padding:10px 18px;font:inherit;font-weight:500;cursor:pointer;text-decoration:none;background:transparent;color:var(--paddy-d)}
 .sx-primary{background:var(--paddy);color:#fff}.sx-primary:hover{background:var(--paddy-d)}
 .sx-ghost:hover{background:var(--bg)}
 .sx-small{padding:6px 12px;font-size:.85rem}
